@@ -158,6 +158,7 @@ This command maps all active access key IDs for all users in an AWS account. Thi
 [access-keys] Output written to [cloudfox-output/aws/cf-exec/csv/access-keys.csv]
 [access-keys] Loot written to [cloudfox-output/aws/cf-exec/loot/access-keys.txt]
 [access-keys] 1 access keys found.
+```
 
 ## buckets
 Lists the buckets in the account and gives you handy commands for inspecting them further.
