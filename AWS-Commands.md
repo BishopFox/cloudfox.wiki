@@ -2,18 +2,19 @@
 | - | - |
 | [all-checks](#all-checks) | Run all of the other commands with sane defaults. An homage to Powerview's Invoke-AllChecks. |
 | [access-keys](#access-keys) | Lists active access keys for all users. Useful for cross referencing a key you found with which in-scope account it belongs to.  |
-| [buckets](#filesystems)  | Lists the buckets in the account and gives you handy commands for inspecting them further.<br>:clipboard: Use the commands in the loot file to list and/or download each bucket recursively as needed |
-| [ecr](#ecr) | List the most recently pushed image URI from all repositories. <br>:clipboard: Use the commands in the loot file to pull selected images down for inspection. |
-| [endpoints](#endpoints) | Enumerates endpoints from various services. Scan these endpoints from both an internal and external position to look for things that don't require authentication, are misconfigured, etc. <br>:clipboard: Use the data in the loot file as input for your application enumeration tools like Aquatone/Gowitness, gobuster, etc.|
+| [buckets](#filesystems)  | Lists the buckets in the account and gives you handy commands for inspecting them further.<br>:clipboard: **Loot:** Use the commands in the loot file to list and/or download each bucket recursively as needed |
+| [ecr](#ecr) | List the most recently pushed image URI from all repositories. <br>:clipboard: **Loot:** Use the commands in the loot file to pull selected images down for inspection. |
+| [endpoints](#endpoints) | Enumerates endpoints from various services. Scan these endpoints from both an internal and external position to look for things that don't require authentication, are misconfigured, etc. <br>:clipboard:  **Loot:** Use the data in the loot file as input for your application enumeration tools like Aquatone/Gowitness, gobuster, etc.|
 | [env-vars](#env-vars) | Grabs the environment variables from services that have them (App Runner, ECS, Lambda, Lightsail containers, Sagemaker are supported. If you find a sensitive secret, use `cloudfox iam-simulator` AND `pmapper` to see who has access to them. |
-| [filesystems](#filesystems)  |  Enumerate the EFS and FSx filesystems that you might be able to mount without creds (if you have the right network access). For example, this is useful when you have `ec:RunInstance` but not `iam:PassRole`. <br>:clipboard: Use the loot file to mount the identified filesystems if you have network access |
-| [iam-simulator](#iam-simulator) | Like pmapper, but uses the IAM policy simulator. It uses AWS's evaluation logic, but notably, it doesn't consider transitive access via privesc, which is why you should also always also use pmapper. <br>:clipboard: The loot file gives you a list of useful pmapper commands |
-| [instances](#instances) | Enumerates useful information for EC2 Instances in all regions like name, public/private IPs, and instance profiles. <br>:clipboard: Use the data in the loot file as input for nmap and other service enumeration tools. <br>:clipboard: Generates additional loot file with userdata script data attached to every EC2 instance|
+| [filesystems](#filesystems)  |  Enumerate the EFS and FSx filesystems that you might be able to mount without creds (if you have the right network access). For example, this is useful when you have `ec:RunInstance` but not `iam:PassRole`. <br>:clipboard: **Loot:** Use the loot file to mount the identified filesystems if you have network access |
+| [iam-simulator](#iam-simulator) | Like pmapper, but uses the IAM policy simulator. It uses AWS's evaluation logic, but notably, it doesn't consider transitive access via privesc, which is why you should also always also use pmapper. <br>:clipboard:  **Loot:** The loot file gives you a list of useful pmapper commands |
+| [instances](#instances) | Enumerates useful information for EC2 Instances in all regions like name, public/private IPs, and instance profiles. <br>:clipboard: **Loot:** Use the data in the loot file as input for nmap and other service enumeration tools. <br>:clipboard:  **Loot:** Generates additional loot file with userdata script data attached to every EC2 instance|
 | [inventory](#inventory) | Gain a rough understanding of size of the account and preferred regions.  |
 | [outbound-assumed-roles](#outbound-assumed-roles)  |  List the roles that have been assumed by principals in this account. This is an excellent way to find outbound attack paths that lead into other accounts. |
-| [principals](#principals) | Enumerates IAM users and Roles so you have the data at your fingertips. |
+| [permissions](#permissions) | List every IAM Policy permission a principal has (Currently does not include permissions granted via resource policies |
+| [principals](#principals) | Enumerates IAM users and roles so you have the data at your fingertips. |
 | [role-trusts](#role-trusts) | Enumerates IAM role trust policies so you can look for overly permissive role trusts or find roles that trust a specific service. |
-| [route53](#route53) | Enumerate all records from all route53 managed zones. Use this for application and service enumeration. <br>:clipboard: Use the data in the loot file as input for nmap and other service enumeration tools.|
+| [route53](#route53) | Enumerates all records from all route53 managed zones. Use this for application and service enumeration. <br>:clipboard: **Loot:** Use the data in the loot file as input for nmap and other service enumeration tools.|
 | [secrets](#secrets) | List secrets from SecretsManager and SSM. Look for interesting secrets in the list and then see who has access to them using use `cloudfox iam-simulator` and/or `pmapper`. |
 
 ## 
@@ -124,56 +125,62 @@ This command runs all other commands. All CloudFox commands are read-only and wi
 ## access-keys
 This command maps all active access key IDs for all users in an AWS account. This is useful if you want to search for specific access keys in files or if you have found an access key and wants to find out which user it belongs to.
 
-**Example 1: maps all active access keys for all DEV (222222222222) account users**
+**Example 1: maps all active access keys for all users in the account**
 ```
-$ ❯ cloudfox aws --profile cf-exec access-keys -v2
-[🦊 cloudfox v1.6.0 🦊 ] AWS Caller Identity: arn:aws:sts::049881439828:assumed-role/CloudFox-exec-role/aws-go-sdk-1661127569730339000
+❯ cloudfox aws --profile cf-exec -v2 access-keys
+[🦊 cloudfox v1.6.0 🦊 ] AWS Caller Identity: arn:aws:sts::049881439828:assumed-role/CloudFox-exec-role/aws-go-sdk-1662942186266844000
 [access-keys] Mapping user access keys for account: 049881439828.
 [access-keys] Only active access keys are shown.
-
- User Name                         Access Key ID
---------------------------------- ----------------------
- pele                              AKIAQXHJKLZKCOLBKFMM
- shepard-ec2_ssrf_cgidckf1bcz8io   AKIAQXHJKLZKMN7FE54Z
- solus-ec2_ssrf_cgidckf1bcz8io     AKIAQXHJKLZKITKEZPGI
- terraform-user                    AKIAQXHJKLZKG2U6MIFF
- wrex-ec2_ssrf_cgidckf1bcz8io      AKIAQXHJKLZKNQRNPMV4
-
+╭────────────────┬──────────────────────╮
+│   User Name    │    Access Key ID     │
+├────────────────┼──────────────────────┤
+│ pele           │ AKIAQXHJKLZKIJ6QPJFK │
+│ terraform-user │ AKIAQXHJKLZKG2U6MIFF │
+╰────────────────┴──────────────────────╯
 [access-keys] Output written to [cloudfox-output/aws/cf-exec/table/access-keys.txt]
+[access-keys] Output written to [cloudfox-output/aws/cf-exec/csv/access-keys.csv]
 [access-keys] Loot written to [cloudfox-output/aws/cf-exec/loot/access-keys.txt]
-[access-keys] 5 access keys found.
+[access-keys] 2 access keys found.
 ```
 
-**Example 2: look up a specific access key in the DEV (222222222222) account**  
+**Example 2: look up a specific access key**  
 ```
-$ ./cloudfox aws access-keys-map --filter AKIA3CYHCQMJRCCK7SNS --profile dev -v2
-[🦊 cloudfox 🦊 ] AWS Caller Identity: arn:aws:iam::222222222222:user/seth
-[access-keys] Mapping user access keys for account: 222222222222.
-
- User Name   Access Key ID        
------------ ----------------------
- user3       AKIA3CYHCQMJRCCK7SNS 
-```
+❯ cloudfox aws --profile cf-exec -v2 access-keys --filter AKIAQXHJKLZKIJ6QPJFK
+[🦊 cloudfox v1.6.0 🦊 ] AWS Caller Identity: arn:aws:sts::049881439828:assumed-role/CloudFox-exec-role/aws-go-sdk-1662942670815294000
+[access-keys] Mapping user access keys for account: 049881439828.
+[access-keys] Only active access keys are shown.
+╭───────────┬──────────────────────╮
+│ User Name │    Access Key ID     │
+├───────────┼──────────────────────┤
+│ pele      │ AKIAQXHJKLZKIJ6QPJFK │
+╰───────────┴──────────────────────╯
+[access-keys] Output written to [cloudfox-output/aws/cf-exec/table/access-keys.txt]
+[access-keys] Output written to [cloudfox-output/aws/cf-exec/csv/access-keys.csv]
+[access-keys] Loot written to [cloudfox-output/aws/cf-exec/loot/access-keys.txt]
+[access-keys] 1 access keys found.
 
 ## buckets
 Lists the buckets in the account and gives you handy commands for inspecting them further.
 
 **Example:**
 ```
-❯ cloudfox aws --profile cf-exec buckets -v2
-[🦊 cloudfox v1.6.0 🦊 ] AWS Caller Identity: arn:aws:sts::049881439828:assumed-role/CloudFox-exec-role/aws-go-sdk-1661127706629820000
+❯ cloudfox aws --profile cf-exec -v2 buckets
+[🦊 cloudfox v1.6.0 🦊 ] AWS Caller Identity: arn:aws:sts::049881439828:assumed-role/CloudFox-exec-role/aws-go-sdk-1662942714852430000
 [buckets] Enumerating buckets for account 049881439828.
 [buckets] Status: 1/1 tasks complete (0 errors -- For details check /Users/sethart/.cloudfox/cloudfox-error.log)
-
- Service   Region   Name
---------- -------- ---------------------------------------------
- S3        Global   cf-templates-1c3fmu2nov5ko-us-east-1
- S3        Global   cg-secret-s3-bucket-ec2-ssrf-cgidckf1bcz8io
- S3        Global   cloudfox-terraform-state
-
+╭─────────┬────────┬──────────────────────────────────────╮
+│ Service │ Region │                 Name                 │
+├─────────┼────────┼──────────────────────────────────────┤
+│ S3      │ Global │ cf-templates-1c3fmu2nov5ko-us-east-1 │
+│ S3      │ Global │ cloudfox-bucket1                     │
+│ S3      │ Global │ cloudfox-bucket2                     │
+│ S3      │ Global │ cloudfox-bucket3                     │
+│ S3      │ Global │ cloudfox-terraform-state             │
+╰─────────┴────────┴──────────────────────────────────────╯
 [buckets] Output written to [cloudfox-output/aws/cf-exec/table/buckets.txt]
+[buckets] Output written to [cloudfox-output/aws/cf-exec/csv/buckets.csv]
 [buckets] Loot written to [cloudfox-output/aws/cf-exec/loot/bucket-commands.txt]
-[buckets] 3 buckets found.
+[buckets] 5 buckets found.
 ```
 
 ## ecr
@@ -200,22 +207,23 @@ This command enumerates endpoints from various services. Look for public endpoin
 
 **Example:**
 ```
-❯ cloudfox aws --profile cf-exec endpoints -v2
-[🦊 cloudfox v1.6.0 🦊 ] AWS Caller Identity: arn:aws:sts::049881439828:assumed-role/CloudFox-exec-role/aws-go-sdk-1661127856786717000
+❯ cloudfox aws --profile cf-exec -v2 endpoints
+[🦊 cloudfox v1.6.0 🦊 ] AWS Caller Identity: arn:aws:sts::049881439828:assumed-role/CloudFox-exec-role/aws-go-sdk-1662942746942796000
 [endpoints] Enumerating endpoints for account 049881439828.
 [endpoints] Supported Services: App Runner, APIGateway, ApiGatewayV2, Cloudfront, EKS, ELB, ELBv2, Grafana,
 [endpoints] 			Lambda, MQ, OpenSearch, Redshift, RDS
-[endpoints] Status: 274/274 tasks complete (68 errors -- For details check /Users/sethart/.cloudfox/cloudfox-error.log)
-
- Service      Region      Name           Endpoint                                                                Port   Protocol   Public
------------- ----------- -------------- ----------------------------------------------------------------------- ------ ---------- ---------
- App Runner   us-west-2   example        https://rmmppjg6q2.us-west-2.awsapprunner.com                           443    https      True
- ELB          us-west-2   cloudfox-elb   http://cloudfox-elb-1733956502.us-west-2.elb.amazonaws.com:80           80     HTTP       True
- Lambda       us-west-2   lambda2        https://nexelkgnyhfybmn5rato5vgrhy0rcjvt.lambda-url.us-west-2.on.aws/   443    https      Unknown
- Lambda       us-west-2   lambda1        https://fp2mw5dxqje3qdzrqemscxxpvu0kvhxi.lambda-url.us-west-2.on.aws/   443    https      Unknown
- RDS          us-west-2   cloudfox-rds   cloudfox-rds.ckzvqq0tjs4a.us-west-2.rds.amazonaws.com                   3306   mysql      True
-
+[endpoints] Status: 274/274 tasks complete (67 errors -- For details check /Users/sethart/.cloudfox/cloudfox-error.log)
+╭────────────┬───────────┬──────────────┬───────────────────────────────────────────────────────────────────────┬──────┬──────────┬────────╮
+│  Service   │  Region   │     Name     │                               Endpoint                                │ Port │ Protocol │ Public │
+├────────────┼───────────┼──────────────┼───────────────────────────────────────────────────────────────────────┼──────┼──────────┼────────┤
+│ App Runner │ us-west-2 │ example      │ https://wejpymersj.us-west-2.awsapprunner.com                         │ 443  │ https    │ True   │
+│ ELB        │ us-west-2 │ cloudfox-elb │ http://cloudfox-elb-834557314.us-west-2.elb.amazonaws.com:80          │ 80   │ HTTP     │ True   │
+│ Lambda     │ us-west-2 │ lambda2      │ https://scyoucfcogj5mthweznc5fcuva0mpokg.lambda-url.us-west-2.on.aws/ │ 443  │ https    │ True   │
+│ Lambda     │ us-west-2 │ lambda1      │ https://jrtbo2vgw6o74nexfozi3ltgey0kupgn.lambda-url.us-west-2.on.aws/ │ 443  │ https    │ True   │
+│ RDS        │ us-west-2 │ cloudfox-rds │ cloudfox-rds.ckzvqq0tjs4a.us-west-2.rds.amazonaws.com                 │ 3306 │ mysql    │ True   │
+╰────────────┴───────────┴──────────────┴───────────────────────────────────────────────────────────────────────┴──────┴──────────┴────────╯
 [endpoints] Output written to [cloudfox-output/aws/cf-exec/table/endpoints.txt]
+[endpoints] Output written to [cloudfox-output/aws/cf-exec/csv/endpoints.csv]
 [endpoints] Loot written to [cloudfox-output/aws/cf-exec/loot/endpoints-UrlsOnly.txt]
 [endpoints] 5 endpoints enumerated.
 ```
@@ -223,90 +231,158 @@ This command enumerates endpoints from various services. Look for public endpoin
 ## env-vars
 Grabs the environment variables from services that have them (App Runner, ECS, Lambda, Lightsail containers, Sagemaker are supported. If you find a sensitive secret, use `cloudfox iam-simulator` AND `pmapper` to see who has access to them.
 
-**Example: Enumerate environment variables in multiple services in DEV (222222222222) account**
+**Example: Enumerate environment variables in multiple services **
 ```
-❯ cloudfox aws --profile cf-exec env-vars -v2
-[🦊 cloudfox v1.6.0 🦊 ] AWS Caller Identity: arn:aws:sts::049881439828:assumed-role/CloudFox-exec-role/aws-go-sdk-1661127905818875000
+❯ cloudfox aws --profile cf-exec -v2 env-vars
+[🦊 cloudfox v1.6.0 🦊 ] AWS Caller Identity: arn:aws:sts::049881439828:assumed-role/CloudFox-exec-role/aws-go-sdk-1662942784490595000
 [env-vars] Enumerating environment variables in all regions for account 049881439828.
 [env-vars] Supported Services: App Runner, Elastic Container Service, Lambda, Lightsail Containers, Sagemaker
-[env-vars] Status: 105/105 tasks complete (47 errors -- For details check /Users/sethart/.cloudfox/cloudfox-error.log)
-
- Service      Region      Name                                Key                 Value
------------- ----------- ----------------------------------- ------------------- ------------------------------------------
- App Runner   us-west-2   example                             secret_password     12345
- Lambda       us-east-1   cg-lambda-ec2_ssrf_cgidckf1bcz8io   EC2_ACCESS_KEY_ID   AKIAQXHJKLZKNQRNPMV4
- Lambda       us-east-1   cg-lambda-ec2_ssrf_cgidckf1bcz8io   EC2_SECRET_KEY_ID   w4kG41UtjNAmnIFhSd2xGfnnGUOzXC1CXEeUxMx1
- Lambda       us-west-2   lambda1                             RDS_USER            admin
- Lambda       us-west-2   lambda1                             RDS_PASSWORD        _1<)9:4*OyT85RCLyx>]>P_0AQ:gAn}
-
+[env-vars] Status: 105/105 tasks complete (48 errors -- For details check /Users/sethart/.cloudfox/cloudfox-error.log)
+╭────────────┬───────────┬─────────┬─────────────────┬─────────────────────────────────╮
+│  Service   │  Region   │  Name   │       Key       │              Value              │
+├────────────┼───────────┼─────────┼─────────────────┼─────────────────────────────────┤
+│ App Runner │ us-west-2 │ example │ secret_password │ 12345                           │
+│ Lambda     │ us-west-2 │ lambda1 │ RDS_PASSWORD    │ ]M=rsDq}p9n:u{6*$dz2}}t7D:YH#k7 │
+│ Lambda     │ us-west-2 │ lambda1 │ RDS_USER        │ admin                           │
+╰────────────┴───────────┴─────────┴─────────────────┴─────────────────────────────────╯
 [env-vars] Output written to [cloudfox-output/aws/cf-exec/table/env-vars.txt]
-[env-vars] 5 environment variables found.
+[env-vars] Output written to [cloudfox-output/aws/cf-exec/csv/env-vars.csv]
+[env-vars] 3 environment variables found.
 ```
 
 ## filesystems
 Enumerate the EFS and FSx filesystems that you might be able to mount without creds (if you have the right network access). For example, this is useful when you have `ec:RunInstance` but not `iam:PassRole`. 
 
-**Example: Enumerate any EFS or FSx shares in DEV (222222222222) account**
+**Example: Enumerate any EFS or FSx shares**
 ```
-./cloudfox aws filesystems --profile cf-exec -v2
-[🦊 cloudfox v1.6.0 🦊 ] AWS Caller Identity: arn:aws:sts::049881439828:assumed-role/CloudFox-exec-role/aws-go-sdk-1661127905818875000
+❯ cloudfox aws --profile cf-exec -v2 filesystems
+[🦊 cloudfox v1.6.0 🦊 ] AWS Caller Identity: arn:aws:sts::049881439828:assumed-role/CloudFox-exec-role/aws-go-sdk-1662942818660709000
 [filesystems] Enumerating filesystems for account 049881439828.
 [filesystems] Supported Services: EFS, FSx
-[filesystems] Status: 42/42 tasks complete
-
- Service   Region      Name              DNS Name       Mount Target             Policy
---------- ----------- ----------------- -------------- ------------------------ -----------------------
- EFS       us-east-1   Share1           10.0.100.217   fsmt-0ee10512345678910   Default (No IAM auth)
- EFS       us-east-1   Share2           10.0.100.7     fsmt-03c4f212345678910   Default (No IAM auth)
-
+[filesystems] Status: 42/42 tasks complete (8 errors -- For details check /Users/sethart/.cloudfox/cloudfox-error.log)
+╭─────────┬───────────┬──────────────┬────────────┬────────────────────────┬───────────────────────╮
+│ Service │  Region   │     Name     │  DNS Name  │      Mount Target      │        Policy         │
+├─────────┼───────────┼──────────────┼────────────┼────────────────────────┼───────────────────────┤
+│ EFS     │ us-west-2 │ cloudfox-efs │ 10.0.1.115 │ fsmt-079d42aa439682a63 │ Default (No IAM auth) │
+╰─────────┴───────────┴──────────────┴────────────┴────────────────────────┴───────────────────────╯
 [filesystems] Output written to [cloudfox-output/aws/cf-exec/table/filesystems.txt]
-[filesystems] Loot written to [cloudfox-output/aws/cf-exec/loot/filesystems-mount-commands.txt
+[filesystems] Output written to [cloudfox-output/aws/cf-exec/csv/filesystems.csv]
+[filesystems] Loot written to [cloudfox-output/aws/cf-exec/loot/filesystems-mount-commands.txt]
+[filesystems] 1 filesystems found.
 ```
 
 ## iam-simulator
-Like pmapper, but uses the IAM policy simulator. It uses AWS's evaluation logic, but notably, it doesn't consider transitive access via privesc, which is why you should also always also use pmapper.
+Like pmapper, but uses the IAM policy simulator. It uses AWS's evaluation logic, but notably, it doesn't consider transitive access via privesc, which is why you should also always also use pmapper. 
 
-**Example:**
+**Example: Default mode checks every principal against a hardcoded list of specific permissions for any resource**
 ```
-❯ cloudfox aws --profile cf-exec iam-simulator -v2
-[🦊 cloudfox v1.6.0 🦊 ] AWS Caller Identity: arn:aws:sts::049881439828:assumed-role/CloudFox-exec-role/aws-go-sdk-1661128005021431000
+❯ cloudfox aws --profile cf-exec -v2 iam-simulator
+[🦊 cloudfox v1.6.0 🦊 ] AWS Caller Identity: arn:aws:sts::049881439828:assumed-role/CloudFox-exec-role/aws-go-sdk-1662942906111954000
 [iam-simulator] Running multiple iam-simulator queries for account 049881439828. (This command can be pretty slow, FYI)
 [iam-simulator] Status: 2/2 tasks complete (0 errors -- For details check /Users/sethart/.cloudfox/cloudfox-error.log)
-
- Service   Principal                                                                                                              Query
---------- ---------------------------------------------------------------------------------------------------------------------- ---------------------------------------------
- IAM       arn:aws:iam::049881439828:role/ec2-admin-role                                                                          Appears to be an administrator
- IAM       arn:aws:iam::049881439828:role/OrganizationAccountAccessRole                                                           Appears to be an administrator
- IAM       arn:aws:iam::049881439828:user/terraform-user                                                                          Appears to be an administrator
- IAM       arn:aws:iam::049881439828:role/aws-reserved/sso.amazonaws.com/AWSReservedSSO_AWSAdministratorAccess_e7f5699f2cb1edb0   Appears to be an administrator
- IAM       arn:aws:iam::049881439828:role/not-admin                                                                               Appears to be an administrator
- IAM       arn:aws:iam::049881439828:role/lambda-role2                                                                            Appears to be an administrator
- IAM       arn:aws:iam::049881439828:role/aws-service-role/support.amazonaws.com/AWSServiceRoleForSupport                         can apprunner:DescribeService on *
- IAM       arn:aws:iam::049881439828:role/CloudFox-exec-role                                                                      can apprunner:DescribeService on *
- IAM       arn:aws:iam::049881439828:role/aws-reserved/sso.amazonaws.com/AWSReservedSSO_SecurityAudit_f67a30bf6639f876            can ec2:DescribeInstanceAttributeInput on *
- IAM       arn:aws:iam::049881439828:role/aws-service-role/ecs.amazonaws.com/AWSServiceRoleForECS                                 can ec2:DescribeInstanceAttributeInput on *
- IAM       arn:aws:iam::049881439828:user/wrex-ec2_ssrf_cgidckf1bcz8io                                                            can ec2:DescribeInstanceAttributeInput on *
- IAM       arn:aws:iam::049881439828:role/cg-ecs-takeover-ecs_takeover_cgide8huu94lcu-ecs-agent                                   can ecr:BatchGetImage on *
- IAM       arn:aws:iam::049881439828:role/cg-ecs-takeover-ecs_takeover_cgide8huu94lcu-ecs-agent                                   can ecr:GetAuthorizationToken on *
- IAM       arn:aws:iam::049881439828:role/aws-reserved/sso.amazonaws.com/AWSReservedSSO_SecurityAudit_f67a30bf6639f876            can ecs:DescribeTaskDefinition on *
- IAM       arn:aws:iam::049881439828:role/aws-service-role/support.amazonaws.com/AWSServiceRoleForSupport                         can ecs:DescribeTaskDefinition on *
- IAM       arn:aws:iam::049881439828:role/CloudFox-exec-role                                                                      can ecs:DescribeTaskDefinition on *
- IAM       arn:aws:iam::049881439828:role/aws-reserved/sso.amazonaws.com/AWSReservedSSO_SecurityAudit_f67a30bf6639f876            can lambda:ListFunctions on *
- IAM       arn:aws:iam::049881439828:role/CloudFox-exec-role                                                                      can lambda:ListFunctions on *
- IAM       arn:aws:iam::049881439828:role/aws-service-role/support.amazonaws.com/AWSServiceRoleForSupport                         can lambda:ListFunctions on *
- IAM       arn:aws:iam::049881439828:role/aws-service-role/access-analyzer.amazonaws.com/AWSServiceRoleForAccessAnalyzer          can lambda:ListFunctions on *
- IAM       arn:aws:iam::049881439828:role/lambda-admin-role                                                                       can lambda:ListFunctions on *
- IAM       arn:aws:iam::049881439828:user/shepard-ec2_ssrf_cgidckf1bcz8io                                                         can lambda:ListFunctions on *
- IAM       arn:aws:iam::049881439828:role/aws-reserved/sso.amazonaws.com/AWSReservedSSO_interns_9b819cbe299f5da5                  can lambda:ListFunctions on *
- IAM       arn:aws:iam::049881439828:user/solus-ec2_ssrf_cgidckf1bcz8io                                                           can lambda:ListFunctions on *
- IAM       arn:aws:iam::049881439828:role/cg-ec2-role-ec2_ssrf_cgidckf1bcz8io                                                     can s3:GetObjects on *
- IAM       arn:aws:iam::049881439828:role/cg-ec2-role-ec2_ssrf_cgidckf1bcz8io                                                     can s3:ListObjects on *
- IAM       arn:aws:iam::049881439828:role/ssmStartSession-role                                                                    can ssm:StartSession on *
-
+╭─────────┬──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┬─────────────────────────────────────────────╮
+│ Service │                                                      Principal                                                       │                    Query                    │
+├─────────┼──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┼─────────────────────────────────────────────┤
+│ IAM     │ arn:aws:iam::049881439828:role/OrganizationAccountAccessRole                                                         │ Appears to be an administrator              │
+│ IAM     │ arn:aws:iam::049881439828:role/adams                                                                                 │ Appears to be an administrator              │
+│ IAM     │ arn:aws:iam::049881439828:role/aws-reserved/sso.amazonaws.com/AWSReservedSSO_AWSAdministratorAccess_e7f5699f2cb1edb0 │ Appears to be an administrator              │
+│ IAM     │ arn:aws:iam::049881439828:role/press                                                                                 │ Appears to be an administrator              │
+│ IAM     │ arn:aws:iam::049881439828:user/terraform-user                                                                        │ Appears to be an administrator              │
+│ IAM     │ arn:aws:iam::049881439828:role/not-admin                                                                             │ Appears to be an administrator              │
+│ IAM     │ arn:aws:iam::049881439828:role/CloudFox-exec-role                                                                    │ can apprunner:DescribeService on *          │
+│ IAM     │ arn:aws:iam::049881439828:role/aws-service-role/support.amazonaws.com/AWSServiceRoleForSupport                       │ can apprunner:DescribeService on *          │
+│ IAM     │ arn:aws:iam::049881439828:role/CloudFox-exec-role                                                                    │ can ec2:DescribeInstanceAttributeInput on * │
+│ IAM     │ arn:aws:iam::049881439828:role/aws-reserved/sso.amazonaws.com/AWSReservedSSO_SecurityAudit_f67a30bf6639f876          │ can ec2:DescribeInstanceAttributeInput on * │
+│ IAM     │ arn:aws:iam::049881439828:role/aws-service-role/ecs.amazonaws.com/AWSServiceRoleForECS                               │ can ec2:DescribeInstanceAttributeInput on * │
+│ IAM     │ arn:aws:iam::049881439828:role/rapinoe                                                                               │ can ecr:BatchGetImage on *                  │
+│ IAM     │ arn:aws:iam::049881439828:role/rapinoe                                                                               │ can ecr:GetAuthorizationToken on *          │
+│ IAM     │ arn:aws:iam::049881439828:role/aws-reserved/sso.amazonaws.com/AWSReservedSSO_SecurityAudit_f67a30bf6639f876          │ can ecs:DescribeTaskDefinition on *         │
+│ IAM     │ arn:aws:iam::049881439828:role/CloudFox-exec-role                                                                    │ can ecs:DescribeTaskDefinition on *         │
+│ IAM     │ arn:aws:iam::049881439828:role/aws-service-role/support.amazonaws.com/AWSServiceRoleForSupport                       │ can ecs:DescribeTaskDefinition on *         │
+│ IAM     │ arn:aws:iam::049881439828:role/aws-reserved/sso.amazonaws.com/AWSReservedSSO_SecurityAudit_f67a30bf6639f876          │ can lambda:ListFunctions on *               │
+│ IAM     │ arn:aws:iam::049881439828:role/CloudFox-exec-role                                                                    │ can lambda:ListFunctions on *               │
+│ IAM     │ arn:aws:iam::049881439828:role/aws-service-role/support.amazonaws.com/AWSServiceRoleForSupport                       │ can lambda:ListFunctions on *               │
+│ IAM     │ arn:aws:iam::049881439828:role/lavelle                                                                               │ can lambda:ListFunctions on *               │
+│ IAM     │ arn:aws:iam::049881439828:role/aws-service-role/access-analyzer.amazonaws.com/AWSServiceRoleForAccessAnalyzer        │ can lambda:ListFunctions on *               │
+│ IAM     │ arn:aws:iam::049881439828:role/aws-reserved/sso.amazonaws.com/AWSReservedSSO_interns_9b819cbe299f5da5                │ can lambda:ListFunctions on *               │
+│ IAM     │ arn:aws:iam::049881439828:role/aws-reserved/sso.amazonaws.com/AWSReservedSSO_interns_9b819cbe299f5da5                │ can s3:GetObject on *                       │
+│ IAM     │ arn:aws:iam::049881439828:role/aws-service-role/trustedadvisor.amazonaws.com/AWSServiceRoleForTrustedAdvisor         │ can s3:ListBucket on *                      │
+│ IAM     │ arn:aws:iam::049881439828:role/aws-service-role/support.amazonaws.com/AWSServiceRoleForSupport                       │ can s3:ListBucket on *                      │
+│ IAM     │ arn:aws:iam::049881439828:role/aws-reserved/sso.amazonaws.com/AWSReservedSSO_interns_9b819cbe299f5da5                │ can s3:ListBucket on *                      │
+│ IAM     │ arn:aws:iam::049881439828:role/dempsey                                                                               │ can ssm:StartSession on *                   │
+╰─────────┴──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┴─────────────────────────────────────────────╯
 [iam-simulator] Output written to [cloudfox-output/aws/cf-exec/table/iam-simulator.txt]
+[iam-simulator] Output written to [cloudfox-output/aws/cf-exec/csv/iam-simulator.csv]
 [iam-simulator] We suggest running the pmapper commands in the loot file to get the same information but taking privesc paths into account.
 [iam-simulator] Loot written to [cloudfox-output/aws/cf-exec/loot/iam-simulator-pmapper-commands.txt]
 ```
+
+**Example 2: Check a specific principal against the hardcoded list of interesting permissions**
+
+```
+❯ cloudfox aws --profile cf-prod iam-simulator -v2 --principal arn:aws:iam::049881439828:role/OrganizationAccountAccessRole
+[🦊 cloudfox v1.6.0 🦊 ] AWS Caller Identity: arn:aws:iam::049881439828:user/terraform-user
+[iam-simulator] Checking to see if arn:aws:iam::049881439828:role/OrganizationAccountAccessRole can do any actions of interest.
+[iam-simulator] Status: 0/0 tasks complete (0 errors -- For details check /Users/sethart/.cloudfox/cloudfox-error.log)
+╭─────────┬──────────────────────────────────────────────────────────────┬─────────────────────────────────────────────╮
+│ Service │                          Principal                           │                    Query                    │
+├─────────┼──────────────────────────────────────────────────────────────┼─────────────────────────────────────────────┤
+│ IAM     │ arn:aws:iam::049881439828:role/OrganizationAccountAccessRole │ can apprunner:DescribeService on *          │
+│ IAM     │ arn:aws:iam::049881439828:role/OrganizationAccountAccessRole │ can ec2:DescribeInstanceAttributeInput on * │
+│ IAM     │ arn:aws:iam::049881439828:role/OrganizationAccountAccessRole │ can ecr:BatchGetImage on *                  │
+│ IAM     │ arn:aws:iam::049881439828:role/OrganizationAccountAccessRole │ can ecr:GetAuthorizationToken on *          │
+│ IAM     │ arn:aws:iam::049881439828:role/OrganizationAccountAccessRole │ can ecs:DescribeTaskDefinition on *         │
+│ IAM     │ arn:aws:iam::049881439828:role/OrganizationAccountAccessRole │ can eks:UpdateClusterConfig on *            │
+│ IAM     │ arn:aws:iam::049881439828:role/OrganizationAccountAccessRole │ can iam:PassRole on *                       │
+│ IAM     │ arn:aws:iam::049881439828:role/OrganizationAccountAccessRole │ can lambda:ListFunctions on *               │
+│ IAM     │ arn:aws:iam::049881439828:role/OrganizationAccountAccessRole │ can s3:GetObject on *                       │
+│ IAM     │ arn:aws:iam::049881439828:role/OrganizationAccountAccessRole │ can s3:ListBucket on *                      │
+│ IAM     │ arn:aws:iam::049881439828:role/OrganizationAccountAccessRole │ can secretsmanager:GetSecretValue on *      │
+│ IAM     │ arn:aws:iam::049881439828:role/OrganizationAccountAccessRole │ can ssm:GetParameter on *                   │
+│ IAM     │ arn:aws:iam::049881439828:role/OrganizationAccountAccessRole │ can ssm:StartSession on *                   │
+│ IAM     │ arn:aws:iam::049881439828:role/OrganizationAccountAccessRole │ can ssm:sSendCommand on *                   │
+│ IAM     │ arn:aws:iam::049881439828:role/OrganizationAccountAccessRole │ can sts:AssumeRole on *                     │
+╰─────────┴──────────────────────────────────────────────────────────────┴─────────────────────────────────────────────╯
+```
+
+**Example 3: Check a specific principal against a specific permission**
+
+```
+❯ cloudfox aws --profile cf-prod iam-simulator -v2 --principal arn:aws:iam::049881439828:role/OrganizationAccountAccessRole --action iam:PassRole
+[🦊 cloudfox v1.6.0 🦊 ] AWS Caller Identity: arn:aws:iam::049881439828:user/terraform-user
+[iam-simulator] Checking to see if arn:aws:iam::049881439828:role/OrganizationAccountAccessRole can do iam:PassRole.
+[iam-simulator] Status: 0/0 tasks complete (0 errors -- For details check /Users/sethart/.cloudfox/cloudfox-error.log)
+╭─────────┬──────────────────────────────────────────────────────────────┬───────────────────────╮
+│ Service │                          Principal                           │         Query         │
+├─────────┼──────────────────────────────────────────────────────────────┼───────────────────────┤
+│ IAM     │ arn:aws:iam::049881439828:role/OrganizationAccountAccessRole │ can iam:PassRole on * │
+╰─────────┴──────────────────────────────────────────────────────────────┴───────────────────────╯
+[iam-simulator] Output written to [cloudfox-output/aws/cf-prod/table/iam-simulator-custom-1662941825.txt]
+[iam-simulator] Output written to [cloudfox-output/aws/cf-prod/csv/iam-simulator-custom-1662941825.csv]
+[iam-simulator] We suggest running the pmapper commands in the loot file to get the same information but taking privesc paths into account.
+[iam-simulator] Loot written to [cloudfox-output/aws/cf-prod/loot/iam-simulator-pmapper-commands.txt]
+```
+
+**Example 4: Check all principals against a specific permission**
+```
+❯ cloudfox aws --profile cf-prod iam-simulator -v2 --action ecr:putimage
+[🦊 cloudfox v1.6.0 🦊 ] AWS Caller Identity: arn:aws:iam::049881439828:user/terraform-user
+[iam-simulator] Checking to see if any principal can do ecr:putimage.
+[iam-simulator] Status: 2/2 tasks complete (0 errors -- For details check /Users/sethart/.cloudfox/cloudfox-error.log)
+╭─────────┬──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┬────────────────────────────────╮
+│ Service │                                                      Principal                                                       │             Query              │
+├─────────┼──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┼────────────────────────────────┤
+│ IAM     │ arn:aws:iam::049881439828:user/terraform-user                                                                        │ Appears to be an administrator │
+│ IAM     │ arn:aws:iam::049881439828:role/aws-reserved/sso.amazonaws.com/AWSReservedSSO_AWSAdministratorAccess_e7f5699f2cb1edb0 │ Appears to be an administrator │
+│ IAM     │ arn:aws:iam::049881439828:role/OrganizationAccountAccessRole                                                         │ Appears to be an administrator │
+╰─────────┴──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┴────────────────────────────────╯
+[iam-simulator] Output written to [cloudfox-output/aws/cf-prod/table/iam-simulator-custom-1662941969.txt]
+[iam-simulator] Output written to [cloudfox-output/aws/cf-prod/csv/iam-simulator-custom-1662941969.csv]
+[iam-simulator] We suggest running the pmapper commands in the loot file to get the same information but taking privesc paths into account.
+[iam-simulator] Loot written to [cloudfox-output/aws/cf-prod/loot/iam-simulator-pmapper-commands.txt]
+```
+
+
 
 ## Instances
 This command enumerates the following information for EC2 Instances in all regions of an AWS account:
@@ -319,83 +395,44 @@ This command enumerates the following information for EC2 Instances in all regio
 * External IP
 * "userData" Attribute
 
-**Example 1: enumerate general information about EC2 instances in DEV (222222222222) account**  
+**Example 1: Enumerate general information about EC2 instances**  
 ```
-❯ cloudfox aws --profile cf-exec instances -v2
-[🦊 cloudfox v1.6.0 🦊 ] AWS Caller Identity: arn:aws:sts::049881439828:assumed-role/CloudFox-exec-role/aws-go-sdk-1661128075170412000
+❯ cloudfox aws --profile cf-exec -v2 instances
+[🦊 cloudfox v1.6.0 🦊 ] AWS Caller Identity: arn:aws:sts::049881439828:assumed-role/CloudFox-exec-role/aws-go-sdk-1662942995947879000
 [instances] Enumerating EC2 instances in all regions for account 049881439828
 [instances] Status: 21/21 tasks complete (4 errors -- For details check /Users/sethart/.cloudfox/cloudfox-error.log)
-
- Name                                                   Arn                                                               Zone         State     External IP      Internal IP   Profile
------------------------------------------------------- ----------------------------------------------------------------- ------------ --------- ---------------- ------------- -------------------------------------------------------
- cg-ecs-takeover-ecs_takeover_cgide8huu94lcu-vulnsite   arn:aws:ec2:us-east-1:049881439828:instance/i-0bd85cb1f4f751b5a   us-east-1a   running   44.204.214.194   10.0.1.66     cg-ecs-takeover-ecs_takeover_cgide8huu94lcu-ecs-agent
- cg-ubuntu-ec2-ec2_ssrf_cgidckf1bcz8io                  arn:aws:ec2:us-east-1:049881439828:instance/i-0c3585ee026cd9b4a   us-east-1a   running   18.232.178.115   10.10.10.58   cg-ec2-instance-profile-ec2_ssrf_cgidckf1bcz8io
- cg-ecs-takeover-ecs_takeover_cgide8huu94lcu-vault      arn:aws:ec2:us-east-1:049881439828:instance/i-022f246b828aaefee   us-east-1a   running   3.91.173.6       10.0.1.183    cg-ecs-takeover-ecs_takeover_cgide8huu94lcu-ecs-agent
- instance2                                              arn:aws:ec2:us-west-2:049881439828:instance/i-0c3a8355293b88269   us-west-2a   running   54.218.98.128    10.0.1.163    NoInstanceProfile
- instance1                                              arn:aws:ec2:us-west-2:049881439828:instance/i-0ea0bd295d344e819   us-west-2a   running   35.91.93.32      10.0.1.46     NoInstanceProfile
- instance3                                              arn:aws:ec2:us-west-2:049881439828:instance/i-0965cb84887bf950e   us-west-2a   running   54.202.14.239    10.0.1.54     service-admin-profile
- instance4                                              arn:aws:ec2:us-west-2:049881439828:instance/i-03ebea4567d4d99f2   us-west-2a   running   54.202.183.20    10.0.1.107    NoInstanceProfile
-
+╭────────────────────────────────────────────┬─────────────────────────────────────────────────────────────────┬────────────┬────────────┬────────────────┬─────────────┬───────────────────────╮
+│                    Name                    │                               Arn                               │    Zone    │   State    │  External IP   │ Internal IP │        Profile        │
+├────────────────────────────────────────────┼─────────────────────────────────────────────────────────────────┼────────────┼────────────┼────────────────┼─────────────┼───────────────────────┤
+│ instance3                                  │ arn:aws:ec2:us-west-2:049881439828:instance/i-0bc6da9c8ead21667 │ us-west-2a │ running    │ 54.218.85.62   │ 10.0.1.238  │ service-admin-profile │
+│ instance2                                  │ arn:aws:ec2:us-west-2:049881439828:instance/i-0229c0cc11947933c │ us-west-2a │ running    │ 54.191.6.206   │ 10.0.1.23   │ NoInstanceProfile     │
+│ instance1                                  │ arn:aws:ec2:us-west-2:049881439828:instance/i-00f6b2ebbeadcf6fc │ us-west-2a │ running    │ 18.237.183.237 │ 10.0.1.105  │ NoInstanceProfile     │
+│ instance4                                  │ arn:aws:ec2:us-west-2:049881439828:instance/i-020e69c99ce4c7a97 │ us-west-2a │ running    │ 54.200.182.19  │ 10.0.1.45   │ NoInstanceProfile     │
+╰────────────────────────────────────────────┴─────────────────────────────────────────────────────────────────┴────────────┴────────────┴────────────────┴─────────────┴───────────────────────╯
 [instances] Output written to [cloudfox-output/aws/cf-exec/table/instances.txt]
+[instances] Output written to [cloudfox-output/aws/cf-exec/csv/instances.csv]
 [instances] Loot written to [cloudfox-output/aws/cf-exec/loot/instances-ec2PrivateIPs.txt]
 [instances] Loot written to [cloudfox-output/aws/cf-exec/loot/instances-ec2PublicIPs.txt]
-[instances] 7 instances found.
+[instances] 4 instances found.
 ```
 
-**Example 2: obtain only userData attributes for EC2 instances of DEV (222222222222) account**  
+**Example 2: obtain only userData attributes for EC2 instances**  
 This is a separate flag because userData does not fit in table or CSV output formats.  
 ```
-❯ cloudfox aws --profile cf-exec instances --userdata -v2
-[🦊 cloudfox v1.6.0 🦊 ] AWS Caller Identity: arn:aws:sts::049881439828:assumed-role/CloudFox-exec-role/aws-go-sdk-1661128131812060000
+❯ cloudfox aws --profile cf-exec -v2 instances --userdata
+[🦊 cloudfox v1.6.0 🦊 ] AWS Caller Identity: arn:aws:sts::049881439828:assumed-role/CloudFox-exec-role/aws-go-sdk-1662943069534483000
 [instances] Enumerating EC2 instances in all regions for account 049881439828
 [instances] Status: 21/21 tasks complete (4 errors -- For details check /Users/sethart/.cloudfox/cloudfox-error.log)
 =============================================
-Instance Arn: arn:aws:ec2:us-east-1:049881439828:instance/i-0bd85cb1f4f751b5a
-Region: us-east-1
-Instance Profile: cg-ecs-takeover-ecs_takeover_cgide8huu94lcu-ecs-agent
 
-User Data:
-#!/bin/bash
-echo ECS_CLUSTER=ecs-takeover-ecs_takeover_cgide8huu94lcu-cluster >> /etc/ecs/ecs.config
-
-=============================================
-
-Instance Arn: arn:aws:ec2:us-east-1:049881439828:instance/i-0c3585ee026cd9b4a
-Region: us-east-1
-Instance Profile: cg-ec2-instance-profile-ec2_ssrf_cgidckf1bcz8io
-
-User Data:
-#!/bin/bash
-apt-get update
-curl -sL https://deb.nodesource.com/setup_10.x | sudo -E bash -
-DEBIAN_FRONTEND=noninteractive apt-get -y install nodejs unzip
-npm install http express needle command-line-args
-cd /home/ubuntu
-unzip app.zip -d ./app
-cd app
-sudo node ssrf-demo-app.js &
-echo -e "\n* * * * * root node /home/ubuntu/app/ssrf-demo-app.js &\n* * * * * root sleep 10; node /home/ubuntu/app/ssrf-demo-app.js &\n* * * * * root sleep 20; node /home/ubuntu/app/ssrf-demo-app.js &\n* * * * * root sleep 30; node /home/ubuntu/app/ssrf-demo-app.js &\n* * * * * root sleep 40; node /home/ubuntu/app/ssrf-demo-app.js &\n* * * * * root sleep 50; node /home/ubuntu/app/ssrf-demo-app.js &\n" >> /etc/crontab
-
-=============================================
-
-Instance Arn: arn:aws:ec2:us-east-1:049881439828:instance/i-022f246b828aaefee
-Region: us-east-1
-Instance Profile: cg-ecs-takeover-ecs_takeover_cgide8huu94lcu-ecs-agent
-
-User Data:
-#!/bin/bash
-echo ECS_CLUSTER=ecs-takeover-ecs_takeover_cgide8huu94lcu-cluster >> /etc/ecs/ecs.config
-
-=============================================
-
-Instance Arn: arn:aws:ec2:us-west-2:049881439828:instance/i-03ebea4567d4d99f2
+Instance Arn: arn:aws:ec2:us-west-2:049881439828:instance/i-020e69c99ce4c7a97
 Region: us-west-2
 Instance Profile: NoInstanceProfile
 
 User Data:
 #!/bin/bash
 export RDS_USER="admin"
-export RDS_PASSWORD="_1<)9:4*OyT85RCLyx>]>P_0AQ:gAn}"
+export RDS_PASSWORD="]M=rsDq}p9n:u{6*$dz2}}t7D:YH#k7"
 
 =============================================
 
@@ -407,44 +444,47 @@ This command enumerates resource counts by service by region. Quickly find out w
 
 **Example:**
 ```
-❯ cloudfox aws --profile cf-exec inventory -v2
-[🦊 cloudfox v1.6.0 🦊 ] AWS Caller Identity: arn:aws:sts::049881439828:assumed-role/CloudFox-exec-role/aws-go-sdk-1661128169328601000
+❯ cloudfox aws --profile cf-exec -v2 inventory
+[🦊 cloudfox v1.6.0 🦊 ] AWS Caller Identity: arn:aws:sts::049881439828:assumed-role/CloudFox-exec-role/aws-go-sdk-1662943145181650000
 [inventory] Enumerating selected services in all regions for account 049881439828.
-[inventory] Supported Services: ApiGateway, ApiGatewayv2, AppRunner, CloudFormation, Cloudfront, EC2, EKS,
+[inventory] Supported Services: ApiGateway, ApiGatewayv2, AppRunner, CloudFormation, Cloudfront, EC2, ECS, EKS,
 [inventory] 			ELB, ELBv2, Grafana, IAM, Lambda, Lightsail, MQ, OpenSearch, RDS, S3, SecretsManager, SSM
-[inventory] Status: 336/336 tasks complete (86 errors -- For details check /Users/sethart/.cloudfox/cloudfox-error.log)
-
- Resource Type                    us-west-2   us-east-1
--------------------------------- ----------- -----------
- Total                            17          12
- APIGateway RestAPIs              -           -
- APIGatewayv2 APIs                -           -
- AppRunner Services               1           -
- CloudFormation Stacks            1           8
- Cloudfront Distributions         -           -
- EC2 Instances                    4           3
- EKS Clusters                     -           -
- ELB Load Balancers               1           -
- ELBv2 Load Balancers             -           -
- Grafana Workspaces               -           -
- Lambda Functions                 2           1
- Lightsail Instances/Containers   -           -
- MQ Brokers                       -           -
- OpenSearch DomainNames           -           -
- RDS DB Instances                 1           -
- SecretsManager Secrets           3           -
- SSM Parameters                   4           -
-
+[inventory] Status: 357/357 tasks complete (90 errors -- For details check /Users/sethart/.cloudfox/cloudfox-error.log)
+╭────────────────────────────────┬───────────┬───────────╮
+│         Resource Type          │ us-west-2 │ us-east-1 │
+├────────────────────────────────┼───────────┼───────────┤
+│ Total                          │ 24        │ 10        │
+│ APIGateway RestAPIs            │ -         │ -         │
+│ APIGatewayv2 APIs              │ -         │ -         │
+│ AppRunner Services             │ 1         │ -         │
+│ CloudFormation Stacks          │ 7         │ 8         │
+│ Cloudfront Distributions       │ -         │ -         │
+│ EC2 Instances                  │ 4         │ 2         │
+│ ECS Tasks                      │ 1         │ -         │
+│ EKS Clusters                   │ -         │ -         │
+│ ELB Load Balancers             │ 1         │ -         │
+│ ELBv2 Load Balancers           │ -         │ -         │
+│ Grafana Workspaces             │ -         │ -         │
+│ Lambda Functions               │ 2         │ -         │
+│ Lightsail Instances/Containers │ -         │ -         │
+│ MQ Brokers                     │ -         │ -         │
+│ OpenSearch DomainNames         │ -         │ -         │
+│ RDS DB Instances               │ 1         │ -         │
+│ SecretsManager Secrets         │ 3         │ -         │
+│ SSM Parameters                 │ 4         │ -         │
+╰────────────────────────────────┴───────────┴───────────╯
 [inventory] Output written to [cloudfox-output/aws/cf-exec/table/inventory.txt]
-
- Resource Type   Total
---------------- -------
- S3 Buckets      3
- IAM Users       5
- IAM Roles       31
-
-[inventory-global] Output written to [cloudfox-output/aws/cf-exec/table/inventory-global.txt]
-[inventory] 68 resources enumerated in the services we looked at. This is NOT the total number of resources in the account.
+[inventory] Output written to [cloudfox-output/aws/cf-exec/csv/inventory.csv]
+╭───────────────┬───────╮
+│ Resource Type │ Total │
+├───────────────┼───────┤
+│ S3 Buckets    │ 5     │
+│ IAM Users     │ 2     │
+│ IAM Roles     │ 29    │
+╰───────────────┴───────╯
+[inventory] Output written to [cloudfox-output/aws/cf-exec/table/inventory-global.txt]
+[inventory] Output written to [cloudfox-output/aws/cf-exec/csv/inventory-global.csv]
+[inventory] 70 resources enumerated in the services we looked at. This is NOT the total number of resources in the account.
 ```
 
 ## Outbound Assumed Roles
