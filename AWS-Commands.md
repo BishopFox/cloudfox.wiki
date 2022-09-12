@@ -493,20 +493,21 @@ List the roles that have been assumed by principals in this account. This is an 
 
 **Example:**
 ```
-./cloudfox aws --profile default outbound-assumed-roles -d7 -v2
-[🦊 cloudfox v1.6.0 🦊 ] AWS Caller Identity: arn:aws:sts::111111111111:assumed-role/CloudFox-exec-role/aws-go-sdk-1661128226589890000
-[outbuond-assumed-roles] Caller Identity: arn:aws:iam::111111111111:user/seth
-[outbuond-assumed-roles] Enumerating outbound assumed role entries in cloudtrail for account 111111111111.
-[outbuond-assumed-roles] Going back through 7 days of cloudtrail events.  (This command can be pretty slow, FYI)
-
- Service      Region      Type          Source Principal                                                         Destination Principal                                                    Log Entry Timestamp
------------- ----------- ------------- ------------------------------------------------------------------------ ------------------------------------------------------------------------ ---------------------
- CloudTrail   us-east-1   AssumedRole   arn:aws:iam::111111111111:role/privesc14-UpdatingAssumeRolePolicy-role   arn:aws:iam::111111111111:role/privesc-AssumeRole-ending-role            2022-05-30 13:08:51
- CloudTrail   us-east-1   IAMUser       arn:aws:iam::111111111111:user/seth                                      arn:aws:iam::111111111111:role/privesc14-UpdatingAssumeRolePolicy-role   2022-05-30 13:04:33
- CloudTrail   us-east-1   AssumedRole   arn:aws:iam::111111111111:role/privesc14-UpdatingAssumeRolePolicy-role   arn:aws:iam::111111111111:role/privesc-AssumeRole-ending-role            2022-05-30 13:04:33
- CloudTrail   us-east-1   IAMUser       arn:aws:iam::111111111111:user/seth                                      arn:aws:iam::222222222222:role/OrganizationAccountAccessRole             2022-05-29 19:27:58
-
-[outbuond-assumed-roles] Output written to [cloudfox-output/aws/default/outbound-assumed-roles.txt]
+❯ cloudfox aws --profile cf-exec -v2 outbound-assumed-roles
+[🦊 cloudfox v1.6.0 🦊 ] AWS Caller Identity: arn:aws:sts::049881439828:assumed-role/CloudFox-exec-role/aws-go-sdk-1662943206814835000
+[outbound-assumed-roles] Enumerating outbound assumed role entries in cloudtrail for account 049881439828.
+[outbound-assumed-roles] Going back through 7 days of cloudtrail events. (This command can be pretty slow, FYI)
+[outbound-assumed-roles] Status: 21/21 regions complete (4 errors -- For details check /Users/sethart/.cloudfox/cloudfox-error.log)
+╭────────────┬───────────┬─────────┬───────────────────────────────────────────────┬───────────────────────────────────────────────────┬─────────────────────╮
+│  Service   │  Region   │  Type   │               Source Principal                │               Destination Principal               │ Log Entry Timestamp │
+├────────────┼───────────┼─────────┼───────────────────────────────────────────────┼───────────────────────────────────────────────────┼─────────────────────┤
+│ CloudTrail │ us-east-1 │ IAMUser │ arn:aws:iam::049881439828:user/terraform-user │ arn:aws:iam::049881439828:role/CloudFox-exec-role │ 2022-09-12 00:39:12 │
+│ CloudTrail │ us-east-1 │ IAMUser │ arn:aws:iam::049881439828:user/terraform-user │ arn:aws:iam::049881439828:role/CloudFox-exec-role │ 2022-09-12 00:39:11 │
+...omitted for brevity...
+╰────────────┴───────────┴─────────┴───────────────────────────────────────────────┴───────────────────────────────────────────────────┴─────────────────────╯
+[outbound-assumed-roles] Output written to [cloudfox-output/aws/cf-exec/table/outbound-assumed-roles.txt]
+[outbound-assumed-roles] Output written to [cloudfox-output/aws/cf-exec/csv/outbound-assumed-roles.csv]
+[outbound-assumed-roles] 954 log entries found.
 ```
 
 ## permissions
@@ -515,54 +516,40 @@ Enumerates all of the IAM permissions available to a principal (resource-based p
 **Example:**
 ```
 ❯ cloudfox aws --profile cf-prod permissions -v2
-[🦊 cloudfox v1.6.0 🦊 ] AWS Caller Identity: arn:aws:iam::049881439828:user/terraform-user
+[🦊 cloudfox v1.6.0 🦊 ] AWS Caller Identity: arn:aws:sts::049881439828:assumed-role/CloudFox-exec-role/aws-go-sdk-1662946240793435000
 [permissions] Enumerating IAM permissions for account 049881439828.
-
- Service   Principal Type   Name                                                     Policy Type   Policy Name                                         Effect   Action                                                                Resource
---------- ---------------- -------------------------------------------------------- ------------- --------------------------------------------------- -------- --------------------------------------------------------------------- -------------------------------------------------------------------------------------
- IAM       Role             AWSReservedSSO_AWSAdministratorAccess_e7f5699f2cb1edb0   Managed       AdministratorAccess                                 Allow    *                                                                     *
- IAM       Role             AWSReservedSSO_interns_9b819cbe299f5da5                  Managed       the_interns                                         Allow    lambda:ListFunctions                                                  *
- IAM       Role             AWSReservedSSO_interns_9b819cbe299f5da5                  Managed       the_interns                                         Allow    lambda:ListFunctionUrlConfigs                                         *
- IAM       Role             AWSReservedSSO_interns_9b819cbe299f5da5                  Managed       the_interns                                         Allow    ec2:DescribeInstances                                                 *
- IAM       Role             AWSReservedSSO_interns_9b819cbe299f5da5                  Managed       the_interns                                         Allow    s3:ListAllMyBuckets                                                   *
- IAM       Role             AWSReservedSSO_interns_9b819cbe299f5da5                  Managed       the_interns                                         Allow    iam:ListRoles                                                         *
- IAM       Role             AWSReservedSSO_interns_9b819cbe299f5da5                  Managed       the_interns                                         Allow    iam:ListUsers                                                         *
- IAM       Role             AWSReservedSSO_SecurityAudit_f67a30bf6639f876            Managed       SecurityAudit                                       Allow    access-analyzer:GetAnalyzedResource                                   *
- IAM       Role             AWSReservedSSO_SecurityAudit_f67a30bf6639f876            Managed       SecurityAudit                                       Allow    access-analyzer:GetAnalyzer                                           *
- IAM       Role             AWSReservedSSO_SecurityAudit_f67a30bf6639f876            Managed       SecurityAudit                                       Allow    access-analyzer:GetArchiveRule                                        *
- IAM       Role             AWSReservedSSO_SecurityAudit_f67a30bf6639f876            Managed       SecurityAudit                                       Allow    access-analyzer:GetFinding                                            *
- IAM       Role             AWSReservedSSO_SecurityAudit_f67a30bf6639f876            Managed       SecurityAudit                                       Allow    access-analyzer:ListAnalyzedResources                                 *
- IAM       Role             AWSReservedSSO_SecurityAudit_f67a30bf6639f876            Managed       SecurityAudit                                       Allow    access-analyzer:ListAnalyzers                                         *
+╭─────────┬────────────────┬────────────────────────────────────────────────────────┬─────────────┬──────────────────────────────────────────┬────────┬─────────────────────────────────────────────────────────────────────┬─────────────────────────────────────────────────────────────────────────────────────╮
+│ Service │ Principal Type │                          Name                          │ Policy Type │               Policy Name                │ Effect │                               Action                                │                                      Resource                                       │
+├─────────┼────────────────┼────────────────────────────────────────────────────────┼─────────────┼──────────────────────────────────────────┼────────┼─────────────────────────────────────────────────────────────────────┼─────────────────────────────────────────────────────────────────────────────────────┤
+│ IAM     │ Role           │ aaronson                                               │ Managed     │ lambda-policy1                           │ Allow  │ logs:CreateLogGroup                                                 │ *                                                                                   │
+│ IAM     │ Role           │ aaronson                                               │ Managed     │ lambda-policy1                           │ Allow  │ logs:CreateLogStream                                                │ *                                                                                   │
+│ IAM     │ Role           │ aaronson                                               │ Managed     │ lambda-policy1                           │ Allow  │ logs:PutLogEvents                                                   │ *                                                                                   │
+│ IAM     │ Role           │ adams                                                  │ Managed     │ lambda-policy2                           │ Allow  │ *                                                                   │ *                                                                                   │
+│ IAM     │ Role           │ AWSReservedSSO_AWSAdministratorAccess_e7f5699f2cb1edb0 │ Managed     │ AdministratorAccess                      │ Allow  │ *                                                                   │ *                                                                                   │
+│ IAM     │ Role           │ AWSReservedSSO_interns_9b819cbe299f5da5                │ Managed     │ the_interns                              │ Allow  │ ec2:DescribeInstances                                               │ *                                                                                   │
+│ IAM     │ Role           │ AWSReservedSSO_interns_9b819cbe299f5da5                │ Managed     │ the_interns                              │ Allow  │ lambda:ListFunctions                                                │ *                                                                                   │
+│ IAM     │ Role           │ AWSReservedSSO_interns_9b819cbe299f5da5                │ Managed     │ the_interns                              │ Allow  │ lambda:ListFunctionUrlConfigs                                       │ *                                                                                   │                                  *
 ...omitted for brevity...
- IAM       Role             just-one-ec2                                             Managed       just-one-ec2                                        Allow    ec2:DescribeInstanceAttributeInput                                    arn:aws:ec2:us-east-1:049881439828:instance/i-03ebea4567d4d99f2
- IAM       Role             lambda-admin-role                                        Managed       lambda-admin                                        Allow    lambda:*                                                              *
- IAM       Role             lambda-role                                              Managed       lambda                                              Allow    lambda:UpdateFunctionCode                                             *
- IAM       Role             lambda-role                                              Managed       lambda                                              Allow    lambda:UpdateFunctionConfiguration                                    *
- IAM       Role             lambda-role1                                             Managed       lambda-policy1                                      Allow    logs:CreateLogGroup                                                   *
- IAM       Role             lambda-role1                                             Managed       lambda-policy1                                      Allow    logs:CreateLogStream                                                  *
- IAM       Role             lambda-role1                                             Managed       lambda-policy1                                      Allow    logs:PutLogEvents                                                     *
- IAM       Role             lambda-role2                                             Managed       lambda-policy2                                      Allow    *                                                                     *
- IAM       Role             not-admin                                                Managed       not-admin-access                                    Allow    *                                                                     *
- IAM       Role             OrganizationAccountAccessRole                            Managed       AdministratorAccess                                 Allow    *                                                                     *
- IAM       Role             ssmStartSession-role                                     Managed       ssmStartSession-policy                              Allow    ec2:DescribeInstances                                                 *
- IAM       Role             ssmStartSession-role                                     Managed       ssmStartSession-policy                              Allow    ssm:StartSession                                                      *
- IAM       Role             ssmStartSession-role                                     Managed       ssmStartSession-policy                              Allow    ssm:DescribeSessions                                                  *
- IAM       Role             ssmStartSession-role                                     Managed       ssmStartSession-policy                              Allow    ssm:GetConnectionStatus                                               *
- IAM       Role             ssmStartSession-role                                     Managed       ssmStartSession-policy                              Allow    ssm:DescribeInstanceProperties                                        *
- IAM       Role             ssmStartSession-role                                     Managed       ssmStartSession-policy                              Allow    ssm:TerminateSession                                                  *
- IAM       Role             ssmStartSession-role                                     Managed       ssmStartSession-policy                              Allow    ssm:ResumeSession                                                     *
- IAM       Role             test                                                     Inline        test_inline                                         Allow    s3:ListBucket                                                         arn:aws:s3:::*
- IAM       Role             test                                                     Inline        test_inline                                         Allow    s3:ListAllMyBuckets                                                   *
- IAM       User             shepard-ec2_ssrf_cgidckf1bcz8io                          Managed       cg-shepard-policy-ec2_ssrf_cgidckf1bcz8io           Allow    lambda:Get*                                                           *
- IAM       User             shepard-ec2_ssrf_cgidckf1bcz8io                          Managed       cg-shepard-policy-ec2_ssrf_cgidckf1bcz8io           Allow    lambda:Invoke*                                                        *
- IAM       User             shepard-ec2_ssrf_cgidckf1bcz8io                          Managed       cg-shepard-policy-ec2_ssrf_cgidckf1bcz8io           Allow    lambda:List*                                                          *
- IAM       User             solus-ec2_ssrf_cgidckf1bcz8io                            Managed       cg-solus-policy-ec2_ssrf_cgidckf1bcz8io             Allow    lambda:Get*                                                           *
- IAM       User             solus-ec2_ssrf_cgidckf1bcz8io                            Managed       cg-solus-policy-ec2_ssrf_cgidckf1bcz8io             Allow    lambda:List*                                                          *
- IAM       User             terraform-user                                           Managed       AdministratorAccess                                 Allow    *                                                                     *
- IAM       User             wrex-ec2_ssrf_cgidckf1bcz8io                             Managed       cg-wrex-policy-ec2_ssrf_cgidckf1bcz8io              Allow    ec2:*                                                                 *
-
-[permissions] Output written to [cloudfox-output/aws/cf-prod/table/permissions.txt]
-[permissions] 3058 unique permissions identified.
+│ IAM     │ Role           │ lavelle                                                │ Managed     │ lambda-admin                             │ Allow  │ lambda:*                                                            │ *                                                                                   │
+│ IAM     │ Role           │ lloyd                                                  │ Managed     │ cf-admin                                 │ Allow  │ cloudformation:*                                                    │ *                                                                                   │
+│ IAM     │ Role           │ mckennie                                               │ Managed     │ cloudformation                           │ Allow  │ cloudformation:UpdateStack                                          │ *                                                                                   │
+│ IAM     │ Role           │ mckennie                                               │ Managed     │ cloudformation                           │ Allow  │ cloudformation:DescribeStacks                                       │ *                                                                                   │
+│ IAM     │ Role           │ morgan                                                 │ Managed     │ just-one-ec2                             │ Allow  │ ec2:DescribeInstanceAttributeInput                                  │ arn:aws:ec2:us-east-1:049881439828:instance/i-020e69c99ce4c7a97                     │
+│ IAM     │ Role           │ not-admin                                              │ Managed     │ not-admin-access                         │ Allow  │ *                                                                   │ *                                                                                   │
+│ IAM     │ Role           │ OrganizationAccountAccessRole                          │ Managed     │ AdministratorAccess                      │ Allow  │ *                                                                   │ *                                                                                   │
+│ IAM     │ Role           │ press                                                  │ Managed     │ service-admin                            │ Allow  │ *                                                                   │ *                                                                                   │
+│ IAM     │ Role           │ pulisic                                                │ Managed     │ privesc-ec2InstanceConnect-policy        │ Allow  │ ec2:DescribeInstances                                               │ *                                                                                   │
+...omitted for brevity...
+│ IAM     │ Role           │ rapinoe                                                │ Managed     │ cloudfox-ecs-role-policy                 │ Allow  │ ecr:BatchGetImage                                                   │ *                                                                                   │
+│ IAM     │ Role           │ rapinoe                                                │ Managed     │ cloudfox-ecs-role-policy                 │ Allow  │ ecr:GetAuthorizationToken                                           │ *                                                                                   │
+│ IAM     │ Role           │ rapinoe                                                │ Managed     │ cloudfox-ecs-role-policy                 │ Allow  │ ssm:TerminateSession                                                │ *                                                                                   │
+│ IAM     │ Role           │ rapinoe                                                │ Managed     │ cloudfox-ecs-role-policy                 │ Allow  │ ec2:DescribeSnapshots                                               │ *                                                                                   │
+│ IAM     │ Role           │ rapinoe                                                │ Managed     │ cloudfox-ecs-role-policy                 │ Allow  │ logs:PutLogEvents                                                   │ *                                                                                   │
+│ IAM     │ Role           │ rapinoe                                                │ Managed     │ cloudfox-ecs-role-policy                 │ Allow  │ ecr:BatchCheckLayerAvailability                                     │ *                                                                                   │
+│ IAM     │ Role           │ test                                                   │ Inline      │ test_inline                              │ Allow  │ s3:ListBucket                                                       │ arn:aws:s3:::*                                                                      │
+│ IAM     │ Role           │ test                                                   │ Inline      │ test_inline                              │ Allow  │ s3:ListAllMyBuckets                                                 │ *                                                                                   │
+│ IAM     │ User           │ terraform-user                                         │ Managed     │ AdministratorAccess                      │ Allow  │ *                                                                   │ *                                                                                   │
+╰─────────┴────────────────┴────────────────────────────────────────────────────────┴─────────────┴──────────────────────────────────────────┴────────┴─────────────────────────────────────────────────────────────────────┴─────────────────────────────────────────────────────────────────────────────────────╯
 ```
 
 
@@ -571,51 +558,47 @@ Enumerates IAM users and Roles so you have the data at your fingertips.
 
 **Example:**
 ```
-❯ cloudfox aws --profile cf-exec principals -v2
-[🦊 cloudfox v1.6.0 🦊 ] AWS Caller Identity: arn:aws:sts::049881439828:assumed-role/CloudFox-exec-role/aws-go-sdk-1661128439690920000
+❯ cloudfox aws --profile cf-exec -v2 principals
+[🦊 cloudfox v1.6.0 🦊 ] AWS Caller Identity: arn:aws:sts::049881439828:assumed-role/CloudFox-exec-role/aws-go-sdk-1662946413386360000
 [principals] Enumerating IAM Users and Roles for account 049881439828.
-
- Service   Type   Name                                                     Arn
---------- ------ -------------------------------------------------------- --------------------------------------------------------------------------------------------------------------------------
- IAM       User   pele                                                     arn:aws:iam::049881439828:user/pele
- IAM       User   shepard-ec2_ssrf_cgidckf1bcz8io                          arn:aws:iam::049881439828:user/shepard-ec2_ssrf_cgidckf1bcz8io
- IAM       User   solus-ec2_ssrf_cgidckf1bcz8io                            arn:aws:iam::049881439828:user/solus-ec2_ssrf_cgidckf1bcz8io
- IAM       User   terraform-user                                           arn:aws:iam::049881439828:user/terraform-user
- IAM       User   wrex-ec2_ssrf_cgidckf1bcz8io                             arn:aws:iam::049881439828:user/wrex-ec2_ssrf_cgidckf1bcz8io
- IAM       Role   AWSReservedSSO_AWSAdministratorAccess_e7f5699f2cb1edb0   arn:aws:iam::049881439828:role/aws-reserved/sso.amazonaws.com/AWSReservedSSO_AWSAdministratorAccess_e7f5699f2cb1edb0
- IAM       Role   AWSReservedSSO_interns_9b819cbe299f5da5                  arn:aws:iam::049881439828:role/aws-reserved/sso.amazonaws.com/AWSReservedSSO_interns_9b819cbe299f5da5
- IAM       Role   AWSReservedSSO_SecurityAudit_f67a30bf6639f876            arn:aws:iam::049881439828:role/aws-reserved/sso.amazonaws.com/AWSReservedSSO_SecurityAudit_f67a30bf6639f876
- IAM       Role   AWSServiceRoleForAccessAnalyzer                          arn:aws:iam::049881439828:role/aws-service-role/access-analyzer.amazonaws.com/AWSServiceRoleForAccessAnalyzer
- IAM       Role   AWSServiceRoleForAppRunner                               arn:aws:iam::049881439828:role/aws-service-role/apprunner.amazonaws.com/AWSServiceRoleForAppRunner
- IAM       Role   AWSServiceRoleForECS                                     arn:aws:iam::049881439828:role/aws-service-role/ecs.amazonaws.com/AWSServiceRoleForECS
- IAM       Role   AWSServiceRoleForElastiCache                             arn:aws:iam::049881439828:role/aws-service-role/elasticache.amazonaws.com/AWSServiceRoleForElastiCache
- IAM       Role   AWSServiceRoleForElasticLoadBalancing                    arn:aws:iam::049881439828:role/aws-service-role/elasticloadbalancing.amazonaws.com/AWSServiceRoleForElasticLoadBalancing
- IAM       Role   AWSServiceRoleForOrganizations                           arn:aws:iam::049881439828:role/aws-service-role/organizations.amazonaws.com/AWSServiceRoleForOrganizations
- IAM       Role   AWSServiceRoleForRDS                                     arn:aws:iam::049881439828:role/aws-service-role/rds.amazonaws.com/AWSServiceRoleForRDS
- IAM       Role   AWSServiceRoleForSSO                                     arn:aws:iam::049881439828:role/aws-service-role/sso.amazonaws.com/AWSServiceRoleForSSO
- IAM       Role   AWSServiceRoleForSupport                                 arn:aws:iam::049881439828:role/aws-service-role/support.amazonaws.com/AWSServiceRoleForSupport
- IAM       Role   AWSServiceRoleForTrustedAdvisor                          arn:aws:iam::049881439828:role/aws-service-role/trustedadvisor.amazonaws.com/AWSServiceRoleForTrustedAdvisor
- IAM       Role   cf-admin-role                                            arn:aws:iam::049881439828:role/cf-admin-role
- IAM       Role   cg-ec2-role-ec2_ssrf_cgidckf1bcz8io                      arn:aws:iam::049881439828:role/cg-ec2-role-ec2_ssrf_cgidckf1bcz8io
- IAM       Role   cg-ecs-takeover-ecs_takeover_cgide8huu94lcu-ecs-agent    arn:aws:iam::049881439828:role/cg-ecs-takeover-ecs_takeover_cgide8huu94lcu-ecs-agent
- IAM       Role   cg-ecs-takeover-ecs_takeover_cgide8huu94lcu-privd        arn:aws:iam::049881439828:role/cg-ecs-takeover-ecs_takeover_cgide8huu94lcu-privd
- IAM       Role   cg-lambda-role-ec2_ssrf_cgidckf1bcz8io-service-role      arn:aws:iam::049881439828:role/cg-lambda-role-ec2_ssrf_cgidckf1bcz8io-service-role
- IAM       Role   cloudformation-role                                      arn:aws:iam::049881439828:role/cloudformation-role
- IAM       Role   CloudFox-exec-role                                       arn:aws:iam::049881439828:role/CloudFox-exec-role
- IAM       Role   ec2-admin-role                                           arn:aws:iam::049881439828:role/ec2-admin-role
- IAM       Role   ec2InstanceConnect                                       arn:aws:iam::049881439828:role/ec2InstanceConnect
- IAM       Role   just-one-ec2                                             arn:aws:iam::049881439828:role/just-one-ec2
- IAM       Role   lambda-admin-role                                        arn:aws:iam::049881439828:role/lambda-admin-role
- IAM       Role   lambda-role                                              arn:aws:iam::049881439828:role/lambda-role
- IAM       Role   lambda-role1                                             arn:aws:iam::049881439828:role/lambda-role1
- IAM       Role   lambda-role2                                             arn:aws:iam::049881439828:role/lambda-role2
- IAM       Role   not-admin                                                arn:aws:iam::049881439828:role/not-admin
- IAM       Role   OrganizationAccountAccessRole                            arn:aws:iam::049881439828:role/OrganizationAccountAccessRole
- IAM       Role   ssmStartSession-role                                     arn:aws:iam::049881439828:role/ssmStartSession-role
- IAM       Role   test                                                     arn:aws:iam::049881439828:role/test
-
+╭─────────┬──────┬────────────────────────────────────────────────────────┬──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ Service │ Type │                          Name                          │                                                           Arn                                                            │
+├─────────┼──────┼────────────────────────────────────────────────────────┼──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ IAM     │ User │ pele                                                   │ arn:aws:iam::049881439828:user/pele                                                                                      │
+│ IAM     │ User │ terraform-user                                         │ arn:aws:iam::049881439828:user/terraform-user                                                                            │
+│ IAM     │ Role │ aaronson                                               │ arn:aws:iam::049881439828:role/aaronson                                                                                  │
+│ IAM     │ Role │ adams                                                  │ arn:aws:iam::049881439828:role/adams                                                                                     │
+│ IAM     │ Role │ AWSReservedSSO_AWSAdministratorAccess_e7f5699f2cb1edb0 │ arn:aws:iam::049881439828:role/aws-reserved/sso.amazonaws.com/AWSReservedSSO_AWSAdministratorAccess_e7f5699f2cb1edb0     │
+│ IAM     │ Role │ AWSReservedSSO_interns_9b819cbe299f5da5                │ arn:aws:iam::049881439828:role/aws-reserved/sso.amazonaws.com/AWSReservedSSO_interns_9b819cbe299f5da5                    │
+│ IAM     │ Role │ AWSReservedSSO_SecurityAudit_f67a30bf6639f876          │ arn:aws:iam::049881439828:role/aws-reserved/sso.amazonaws.com/AWSReservedSSO_SecurityAudit_f67a30bf6639f876              │
+│ IAM     │ Role │ AWSServiceRoleForAccessAnalyzer                        │ arn:aws:iam::049881439828:role/aws-service-role/access-analyzer.amazonaws.com/AWSServiceRoleForAccessAnalyzer            │
+│ IAM     │ Role │ AWSServiceRoleForAmazonElasticFileSystem               │ arn:aws:iam::049881439828:role/aws-service-role/elasticfilesystem.amazonaws.com/AWSServiceRoleForAmazonElasticFileSystem │
+│ IAM     │ Role │ AWSServiceRoleForAppRunner                             │ arn:aws:iam::049881439828:role/aws-service-role/apprunner.amazonaws.com/AWSServiceRoleForAppRunner                       │
+│ IAM     │ Role │ AWSServiceRoleForECS                                   │ arn:aws:iam::049881439828:role/aws-service-role/ecs.amazonaws.com/AWSServiceRoleForECS                                   │
+│ IAM     │ Role │ AWSServiceRoleForElastiCache                           │ arn:aws:iam::049881439828:role/aws-service-role/elasticache.amazonaws.com/AWSServiceRoleForElastiCache                   │
+│ IAM     │ Role │ AWSServiceRoleForElasticLoadBalancing                  │ arn:aws:iam::049881439828:role/aws-service-role/elasticloadbalancing.amazonaws.com/AWSServiceRoleForElasticLoadBalancing │
+│ IAM     │ Role │ AWSServiceRoleForOrganizations                         │ arn:aws:iam::049881439828:role/aws-service-role/organizations.amazonaws.com/AWSServiceRoleForOrganizations               │
+│ IAM     │ Role │ AWSServiceRoleForRDS                                   │ arn:aws:iam::049881439828:role/aws-service-role/rds.amazonaws.com/AWSServiceRoleForRDS                                   │
+│ IAM     │ Role │ AWSServiceRoleForSSO                                   │ arn:aws:iam::049881439828:role/aws-service-role/sso.amazonaws.com/AWSServiceRoleForSSO                                   │
+│ IAM     │ Role │ AWSServiceRoleForSupport                               │ arn:aws:iam::049881439828:role/aws-service-role/support.amazonaws.com/AWSServiceRoleForSupport                           │
+│ IAM     │ Role │ AWSServiceRoleForTrustedAdvisor                        │ arn:aws:iam::049881439828:role/aws-service-role/trustedadvisor.amazonaws.com/AWSServiceRoleForTrustedAdvisor             │
+│ IAM     │ Role │ CloudFox-exec-role                                     │ arn:aws:iam::049881439828:role/CloudFox-exec-role                                                                        │
+│ IAM     │ Role │ dempsey                                                │ arn:aws:iam::049881439828:role/dempsey                                                                                   │
+│ IAM     │ Role │ donovan                                                │ arn:aws:iam::049881439828:role/donovan                                                                                   │
+│ IAM     │ Role │ lavelle                                                │ arn:aws:iam::049881439828:role/lavelle                                                                                   │
+│ IAM     │ Role │ lloyd                                                  │ arn:aws:iam::049881439828:role/lloyd                                                                                     │
+│ IAM     │ Role │ mckennie                                               │ arn:aws:iam::049881439828:role/mckennie                                                                                  │
+│ IAM     │ Role │ morgan                                                 │ arn:aws:iam::049881439828:role/morgan                                                                                    │
+│ IAM     │ Role │ not-admin                                              │ arn:aws:iam::049881439828:role/not-admin                                                                                 │
+│ IAM     │ Role │ OrganizationAccountAccessRole                          │ arn:aws:iam::049881439828:role/OrganizationAccountAccessRole                                                             │
+│ IAM     │ Role │ press                                                  │ arn:aws:iam::049881439828:role/press                                                                                     │
+│ IAM     │ Role │ pulisic                                                │ arn:aws:iam::049881439828:role/pulisic                                                                                   │
+│ IAM     │ Role │ rapinoe                                                │ arn:aws:iam::049881439828:role/rapinoe                                                                                   │
+│ IAM     │ Role │ test                                                   │ arn:aws:iam::049881439828:role/test                                                                                      │
+╰─────────┴──────┴────────────────────────────────────────────────────────┴──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 [principals] Output written to [cloudfox-output/aws/cf-exec/table/principals.txt]
-[principals] 36 IAM principals found.
+[principals] Output written to [cloudfox-output/aws/cf-exec/csv/principals.csv]
+[principals] 31 IAM principals found.
 ```
 
 ## role-trusts
@@ -623,93 +606,50 @@ This command will search IAM role trust policies for trusts to a specific princi
 
 **Example 1: map all prod account role trusts**  
 ```
-❯ cloudfox aws --profile cf-prod role-trusts -v2
-[🦊 cloudfox v1.6.0 🦊 ] AWS Caller Identity: arn:aws:iam::049881439828:user/terraform-user
+❯ cloudfox aws --profile cf-exec -v2 role-trusts
+[🦊 cloudfox v1.6.0 🦊 ] AWS Caller Identity: arn:aws:sts::049881439828:assumed-role/CloudFox-exec-role/aws-go-sdk-1662946457320857000
 [role-trusts] Enumerating role trusts for account 049881439828.
-
- Role                                                           Trusted Principal                               Conditions
--------------------------------------------------------------- ----------------------------------------------- ------------
- arn:aws:iam::049881439828:role/test                            arn:aws:iam::049881439828:root                  {}
- arn:aws:iam::049881439828:role/just-one-ec2                    arn:aws:iam::049881439828:user/pele             {}
- arn:aws:iam::049881439828:role/not-admin                       arn:aws:iam::049881439828:user/pele             {}
- arn:aws:iam::049881439828:role/cloudformation-role             arn:aws:iam::049881439828:user/terraform-user   {}
- arn:aws:iam::049881439828:role/CloudFox-exec-role              arn:aws:iam::049881439828:user/terraform-user   {}
- arn:aws:iam::049881439828:role/ec2InstanceConnect              arn:aws:iam::049881439828:user/terraform-user   {}
- arn:aws:iam::049881439828:role/lambda-role                     arn:aws:iam::049881439828:user/terraform-user   {}
- arn:aws:iam::049881439828:role/ssmStartSession-role            arn:aws:iam::049881439828:user/terraform-user   {}
- arn:aws:iam::049881439828:role/OrganizationAccountAccessRole   arn:aws:iam::289507344597:root                  {}
-
-[role-trusts-principals] Output written to [cloudfox-output/aws/cf-prod/table/role-trusts-principals.txt]
-[role-trusts-principals] 9 role trusts found.
-
- Role                                                                                                                       Trusted Service                      Conditions
--------------------------------------------------------------------------------------------------------------------------- ------------------------------------ ------------
- arn:aws:iam::049881439828:role/aws-service-role/access-analyzer.amazonaws.com/AWSServiceRoleForAccessAnalyzer              access-analyzer.amazonaws.com        {}
- arn:aws:iam::049881439828:role/aws-service-role/apprunner.amazonaws.com/AWSServiceRoleForAppRunner                         apprunner.amazonaws.com              {}
- arn:aws:iam::049881439828:role/cf-admin-role                                                                               cloudformation.amazonaws.com         {}
- arn:aws:iam::049881439828:role/ec2-admin-role                                                                              ec2.amazonaws.com                    {}
- arn:aws:iam::049881439828:role/cg-ecs-takeover-ecs_takeover_cgide8huu94lcu-ecs-agent                                       ec2.amazonaws.com                    {}
- arn:aws:iam::049881439828:role/cg-ec2-role-ec2_ssrf_cgidckf1bcz8io                                                         ec2.amazonaws.com                    {}
- arn:aws:iam::049881439828:role/cg-ecs-takeover-ecs_takeover_cgide8huu94lcu-privd                                           ecs-tasks.amazonaws.com              {}
- arn:aws:iam::049881439828:role/aws-service-role/ecs.amazonaws.com/AWSServiceRoleForECS                                     ecs.amazonaws.com                    {}
- arn:aws:iam::049881439828:role/aws-service-role/elasticache.amazonaws.com/AWSServiceRoleForElastiCache                     elasticache.amazonaws.com            {}
- arn:aws:iam::049881439828:role/aws-service-role/elasticloadbalancing.amazonaws.com/AWSServiceRoleForElasticLoadBalancing   elasticloadbalancing.amazonaws.com   {}
- arn:aws:iam::049881439828:role/cg-lambda-role-ec2_ssrf_cgidckf1bcz8io-service-role                                         lambda.amazonaws.com                 {}
- arn:aws:iam::049881439828:role/lambda-admin-role                                                                           lambda.amazonaws.com                 {}
- arn:aws:iam::049881439828:role/lambda-role1                                                                                lambda.amazonaws.com                 {}
- arn:aws:iam::049881439828:role/lambda-role2                                                                                lambda.amazonaws.com                 {}
- arn:aws:iam::049881439828:role/aws-service-role/organizations.amazonaws.com/AWSServiceRoleForOrganizations                 organizations.amazonaws.com          {}
- arn:aws:iam::049881439828:role/aws-service-role/rds.amazonaws.com/AWSServiceRoleForRDS                                     rds.amazonaws.com                    {}
- arn:aws:iam::049881439828:role/aws-service-role/sso.amazonaws.com/AWSServiceRoleForSSO                                     sso.amazonaws.com                    {}
- arn:aws:iam::049881439828:role/aws-service-role/support.amazonaws.com/AWSServiceRoleForSupport                             support.amazonaws.com                {}
- arn:aws:iam::049881439828:role/aws-service-role/trustedadvisor.amazonaws.com/AWSServiceRoleForTrustedAdvisor               trustedadvisor.amazonaws.com         {}
-
-[role-trusts-services] Output written to [cloudfox-output/aws/cf-prod/table/role-trusts-services.txt]
-[role-trusts-services] 19 role trusts found.
+╭──────────────────────────────────────────────────────────────┬───────────────────────────────────────────────┬────────────╮
+│                             Role                             │               Trusted Principal               │ ExternalID │
+├──────────────────────────────────────────────────────────────┼───────────────────────────────────────────────┼────────────┤
+│ arn:aws:iam::049881439828:role/test                          │ arn:aws:iam::049881439828:root                │            │
+│ arn:aws:iam::049881439828:role/morgan                        │ arn:aws:iam::049881439828:user/pele           │            │
+│ arn:aws:iam::049881439828:role/not-admin                     │ arn:aws:iam::049881439828:user/pele           │            │
+│ arn:aws:iam::049881439828:role/CloudFox-exec-role            │ arn:aws:iam::049881439828:user/terraform-user │            │
+│ arn:aws:iam::049881439828:role/dempsey                       │ arn:aws:iam::049881439828:user/terraform-user │            │
+│ arn:aws:iam::049881439828:role/donovan                       │ arn:aws:iam::049881439828:user/terraform-user │            │
+│ arn:aws:iam::049881439828:role/mckennie                      │ arn:aws:iam::049881439828:user/terraform-user │            │
+│ arn:aws:iam::049881439828:role/pulisic                       │ arn:aws:iam::049881439828:user/terraform-user │            │
+│ arn:aws:iam::049881439828:role/OrganizationAccountAccessRole │ arn:aws:iam::289507344597:root                │            │
+╰──────────────────────────────────────────────────────────────┴───────────────────────────────────────────────┴────────────╯
+[role-trusts] Output written to [cloudfox-output/aws/cf-exec/table/role-trusts-principals.txt]
+[role-trusts] Output written to [cloudfox-output/aws/cf-exec/csv/role-trusts-principals.csv]
+[role-trusts] 9 role trusts found.
+╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┬────────────────────────────────────┬────────────╮
+│                                                           Role                                                           │          Trusted Service           │ ExternalID │
+├──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┼────────────────────────────────────┼────────────┤
+│ arn:aws:iam::049881439828:role/aws-service-role/access-analyzer.amazonaws.com/AWSServiceRoleForAccessAnalyzer            │ access-analyzer.amazonaws.com      │            │
+│ arn:aws:iam::049881439828:role/aws-service-role/apprunner.amazonaws.com/AWSServiceRoleForAppRunner                       │ apprunner.amazonaws.com            │            │
+│ arn:aws:iam::049881439828:role/lloyd                                                                                     │ cloudformation.amazonaws.com       │            │
+│ arn:aws:iam::049881439828:role/press                                                                                     │ ec2.amazonaws.com                  │            │
+│ arn:aws:iam::049881439828:role/rapinoe                                                                                   │ ecs-tasks.amazonaws.com            │            │
+│ arn:aws:iam::049881439828:role/aws-service-role/ecs.amazonaws.com/AWSServiceRoleForECS                                   │ ecs.amazonaws.com                  │            │
+│ arn:aws:iam::049881439828:role/aws-service-role/elasticache.amazonaws.com/AWSServiceRoleForElastiCache                   │ elasticache.amazonaws.com          │            │
+│ arn:aws:iam::049881439828:role/aws-service-role/elasticfilesystem.amazonaws.com/AWSServiceRoleForAmazonElasticFileSystem │ elasticfilesystem.amazonaws.com    │            │
+│ arn:aws:iam::049881439828:role/aws-service-role/elasticloadbalancing.amazonaws.com/AWSServiceRoleForElasticLoadBalancing │ elasticloadbalancing.amazonaws.com │            │
+│ arn:aws:iam::049881439828:role/lavelle                                                                                   │ lambda.amazonaws.com               │            │
+│ arn:aws:iam::049881439828:role/adams                                                                                     │ lambda.amazonaws.com               │            │
+│ arn:aws:iam::049881439828:role/aaronson                                                                                  │ lambda.amazonaws.com               │            │
+│ arn:aws:iam::049881439828:role/aws-service-role/organizations.amazonaws.com/AWSServiceRoleForOrganizations               │ organizations.amazonaws.com        │            │
+│ arn:aws:iam::049881439828:role/aws-service-role/rds.amazonaws.com/AWSServiceRoleForRDS                                   │ rds.amazonaws.com                  │            │
+│ arn:aws:iam::049881439828:role/aws-service-role/sso.amazonaws.com/AWSServiceRoleForSSO                                   │ sso.amazonaws.com                  │            │
+│ arn:aws:iam::049881439828:role/aws-service-role/support.amazonaws.com/AWSServiceRoleForSupport                           │ support.amazonaws.com              │            │
+│ arn:aws:iam::049881439828:role/aws-service-role/trustedadvisor.amazonaws.com/AWSServiceRoleForTrustedAdvisor             │ trustedadvisor.amazonaws.com       │            │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┴────────────────────────────────────┴────────────╯
+[role-trusts] Output written to [cloudfox-output/aws/cf-exec/table/role-trusts-services.txt]
+[role-trusts] Output written to [cloudfox-output/aws/cf-exec/csv/role-trusts-services.csv]
+[role-trusts] 17 role trusts found.
 ```
-
-**Example 2: map all PROD (111111111111) account role trusts to principal "test_dev1"**  
-```
-$ ./cloudfox aws principal-trusts --filter test_dev1 --profile prod -v2
-[*] Caller Identity: arn:aws:iam::111111111111:user/readonly-user
-[*] Mapping role trusts for account: 111111111111. Filtering by principal/service test_dev1.
-[*] Principal trusts requiring external ID are not shown.
-[*] Preparing output.
-
- Role Name                      Trusted Principal           
------------------------------- -----------------------------
- 111111111111:role/test_prod1   222222222222:role/test_dev1 
- 111111111111:role/test_prod2   222222222222:role/test_dev1 
-
-
-```
-
-**Example 3: map all PROD (111111111111) account role trusts to root principals**  
-```
-$ ./cloudfox aws principal-trusts --filter root --profile prod -v2
-[*] Caller Identity: arn:aws:iam::111111111111:user/readonly-user
-[*] Mapping role trusts for account: 111111111111. Filtering by principal/service root.
-[*] Principal trusts requiring external ID are not shown.
-[*] Preparing output.
-
- Role Name                      Trusted Principal                
------------------------------- ----------------------------------
- 111111111111:role/test_prod1   222222222222:federated-user/root 
- 111111111111:role/test_prod2   222222222222:federated-user/root 
- 111111111111:role/test_prod2   111111111111:federated-user/root 
-```
-
-**Example 4: map all PROD (111111111111) account role trusts to the EC2 service**  
-```
-./cloudfox aws principal-trusts --filter ec2 --profile prod -v2
-```
-
-**Example 5: map all PROD (111111111111) account role trusts to the DEV (222222222222) account**  
-```
-./cloudfox aws principal-trusts --filter 222222222222 --profile prod -v2
-```
-
-
 
 ## Route53
 This command lists the DNS records for all public and private zones managed by Route53. Use this for application and service enumeration
@@ -748,23 +688,25 @@ This command lists secrets from SecretsManager and SSM. Look for interesting sec
 
 **Example:**
 ```
-❯ cloudfox aws --profile cf-exec secrets -v2
-[🦊 cloudfox v1.6.0 🦊 ] AWS Caller Identity: arn:aws:sts::049881439828:assumed-role/CloudFox-exec-role/aws-go-sdk-1661128807463349000
+❯ cloudfox aws --profile cf-exec -v2 secrets
+[🦊 cloudfox v1.6.0 🦊 ] AWS Caller Identity: arn:aws:sts::049881439828:assumed-role/CloudFox-exec-role/aws-go-sdk-1662946619726857000
 [secrets] Enumerating secrets for account 049881439828.
 [secrets] Supported Services: SecretsManager, SSM Parameters
 [secrets] Status: 21/21 regions complete (8 errors -- For details check /Users/sethart/.cloudfox/cloudfox-error.log)
-
- Service          Region      Name                            Description
----------------- ----------- ------------------------------- ---------------------------------------------------------------
- SecretsManager   us-west-2   app-secret
- SecretsManager   us-west-2   database-secret
- SecretsManager   us-west-2   iam-vulnerable                  Super strong password that nobody would ever be able to guess
- SSM              us-west-2   /production/database/password
- SSM              us-west-2   /production/database/username
- SSM              us-west-2   /staging/database/password
- SSM              us-west-2   /staging/database/user
-
+╭────────────────┬───────────┬───────────────────────────────┬───────────────────────────────────────────────────────────────╮
+│    Service     │  Region   │             Name              │                          Description                          │
+├────────────────┼───────────┼───────────────────────────────┼───────────────────────────────────────────────────────────────┤
+│ SecretsManager │ us-west-2 │ database-secret               │                                                               │
+│ SecretsManager │ us-west-2 │ app-secret                    │                                                               │
+│ SecretsManager │ us-west-2 │ iam-vulnerable                │ Super strong password that nobody would ever be able to guess │
+│ SSM            │ us-west-2 │ /production/database/password │                                                               │
+│ SSM            │ us-west-2 │ /production/database/username │                                                               │
+│ SSM            │ us-west-2 │ /staging/database/password    │                                                               │
+│ SSM            │ us-west-2 │ /staging/database/user        │                                                               │
+╰────────────────┴───────────┴───────────────────────────────┴───────────────────────────────────────────────────────────────╯
 [secrets] Output written to [cloudfox-output/aws/cf-exec/table/secrets.txt]
+[secrets] Output written to [cloudfox-output/aws/cf-exec/csv/secrets.csv]
+[secrets] Loot written to [cloudfox-output/aws/cf-exec/loot/pull-secrets-commands.txt]
 [secrets] 7 secrets found.
 ```
 
