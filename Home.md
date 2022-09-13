@@ -25,7 +25,7 @@ Download the [latest release](https://github.com/BishopFox/cloudfox/releases) fo
 
 **Request new features/commands**
 
-Request a new feature by opening an issue via GitHub
+Request a new feature by opening an issue via GitHub, or using GitHub's [discussions board](https://github.com/BishopFox/cloudfox/discussions)
 
 **Submit new features/commands**
 
