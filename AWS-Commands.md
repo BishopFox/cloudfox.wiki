@@ -189,6 +189,7 @@ List the most recently pushed image from all repositories. Use the loot file to 
 
 **Example:**
 ```
+❯ cloudfox aws --profile cf-exec -v2 ecr
 [🦊 cloudfox v1.6.0 🦊 ] AWS Caller Identity: arn:aws:sts::049881439828:assumed-role/CloudFox-exec-role/aws-go-sdk-1661127735075605000
 [ecr] Enumerating container repositories for account 049881439828.
 [ecr] Status: 21/21 regions complete (4 errors -- For details check /Users/sethart/.cloudfox/cloudfox-error.log)
