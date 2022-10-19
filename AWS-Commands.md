@@ -188,6 +188,29 @@ Lists the buckets in the account and gives you handy commands for inspecting the
 [buckets] 5 buckets found.
 ```
 
+## cloudformation
+Lists the cloudformation stacks in the account. Generates loot file with stack details, stack parameters, and stack output - look for secrets.
+
+**Example:**
+
+```
+❯ cloudfox aws --profile cflab -v2 cloudformation
+[🦊 cloudfox v1.8.0 🦊 ] AWS Caller Identity: arn:aws:iam::049881439828:user/seth
+[cloudformation][cflab] Enumerating cloudformation stacks for account 049881439828.
+[cloudformation] Status: 21/21 regions complete (4 errors -- For details check /Users/sethart/.cloudfox/cloudfox-error.log)
+╭────────────────┬───────────┬─────────────────────────────┬──────╮
+│    Service     │  Region   │            Name             │ Role │
+├────────────────┼───────────┼─────────────────────────────┼──────┤
+│ cloudformation │ us-west-1 │ intro                       │      │
+│ cloudformation │ us-west-2 │ privesc-cloudformationStack │      │
+│ cloudformation │ us-west-2 │ token                       │      │
+╰────────────────┴───────────┴─────────────────────────────┴──────╯
+[cloudformation] Output written to [cloudfox-output/aws/cflab/table/cloudformation.txt]
+[cloudformation] Output written to [cloudfox-output/aws/cflab/csv/cloudformation.csv]
+[cloudformation][cflab] Loot written to [cloudfox-output/aws/cflab/loot/cloudformation-data.txt]
+```
+
+
 ## ecr
 List the most recently pushed image from all repositories. Use the loot file to pull selected images down with docker/nerdctl for inspection
 
@@ -401,25 +424,26 @@ This command enumerates the following information for EC2 Instances in all regio
 * External IP
 * "userData" Attribute
 
-**Example 1: Enumerate general information about EC2 instances**  
+**Example 1: Enumerate general information about EC2 instances, including which instances have admin permissions attached**  
 ```
-❯ cloudfox aws --profile cf-exec -v2 instances
-[🦊 cloudfox v1.6.0 🦊 ] AWS Caller Identity: arn:aws:sts::049881439828:assumed-role/CloudFox-exec-role/aws-go-sdk-1662942995947879000
-[instances] Enumerating EC2 instances in all regions for account 049881439828
+❯ cloudfox aws --profile cflab -v2 instances
+[🦊 cloudfox v1.8.0 🦊 ] AWS Caller Identity: arn:aws:iam::049881439828:user/seth
+[instances][cflab] Enumerating EC2 instances in all regions for account 049881439828
 [instances] Status: 21/21 tasks complete (4 errors -- For details check /Users/sethart/.cloudfox/cloudfox-error.log)
-╭────────────────────────────────────────────┬─────────────────────────────────────────────────────────────────┬────────────┬────────────┬────────────────┬─────────────┬───────────────────────╮
-│                    Name                    │                               Arn                               │    Zone    │   State    │  External IP   │ Internal IP │        Profile        │
-├────────────────────────────────────────────┼─────────────────────────────────────────────────────────────────┼────────────┼────────────┼────────────────┼─────────────┼───────────────────────┤
-│ instance3                                  │ arn:aws:ec2:us-west-2:049881439828:instance/i-0bc6da9c8ead21667 │ us-west-2a │ running    │ 54.218.85.62   │ 10.0.1.238  │ service-admin-profile │
-│ instance2                                  │ arn:aws:ec2:us-west-2:049881439828:instance/i-0229c0cc11947933c │ us-west-2a │ running    │ 54.191.6.206   │ 10.0.1.23   │ NoInstanceProfile     │
-│ instance1                                  │ arn:aws:ec2:us-west-2:049881439828:instance/i-00f6b2ebbeadcf6fc │ us-west-2a │ running    │ 18.237.183.237 │ 10.0.1.105  │ NoInstanceProfile     │
-│ instance4                                  │ arn:aws:ec2:us-west-2:049881439828:instance/i-020e69c99ce4c7a97 │ us-west-2a │ running    │ 54.200.182.19  │ 10.0.1.45   │ NoInstanceProfile     │
-╰────────────────────────────────────────────┴─────────────────────────────────────────────────────────────────┴────────────┴────────────┴────────────────┴─────────────┴───────────────────────╯
-[instances] Output written to [cloudfox-output/aws/cf-exec/table/instances.txt]
-[instances] Output written to [cloudfox-output/aws/cf-exec/csv/instances.csv]
-[instances] Loot written to [cloudfox-output/aws/cf-exec/loot/instances-ec2PrivateIPs.txt]
-[instances] Loot written to [cloudfox-output/aws/cf-exec/loot/instances-ec2PublicIPs.txt]
-[instances] 4 instances found.
+╭───────────┬─────────────────────┬────────────┬─────────┬────────────────┬──────────────┬──────────────────────────────────────────────────────┬──────────────╮
+│   Name    │         ID          │    Zone    │  State  │  External IP   │ Internal IP  │                         Role                         │ isAdminRole? │
+├───────────┼─────────────────────┼────────────┼─────────┼────────────────┼──────────────┼──────────────────────────────────────────────────────┼──────────────┤
+│           │ i-02ec97d835d8738dc │ us-west-2b │ running │ 34.214.146.170 │ 172.31.29.24 │ arn:aws:iam::049881439828:role/imdvs2-challenge-role │ No           │
+│ instance3 │ i-04c196d2c2b728237 │ us-west-2a │ running │ 54.190.140.212 │ 10.0.1.111   │ arn:aws:iam::049881439828:role/press                 │ YES          │
+│ instance1 │ i-0c66b7ed466575d94 │ us-west-2a │ running │ 52.10.249.93   │ 10.0.1.213   │                                                      │              │
+│ instance2 │ i-09c42b2bdd70bbfc7 │ us-west-2a │ running │ 34.219.250.89  │ 10.0.1.86    │                                                      │              │
+│ instance4 │ i-0bed893902510a29e │ us-west-2a │ running │ 34.208.148.120 │ 10.0.1.186   │                                                      │              │
+╰───────────┴─────────────────────┴────────────┴─────────┴────────────────┴──────────────┴──────────────────────────────────────────────────────┴──────────────╯
+[instances] Output written to [cloudfox-output/aws/cflab/table/instances.txt]
+[instances] Output written to [cloudfox-output/aws/cflab/csv/instances.csv]
+[instances][cflab] Loot written to [cloudfox-output/aws/cflab/loot/instances-ec2PrivateIPs.txt]
+[instances][cflab] Loot written to [cloudfox-output/aws/cflab/loot/instances-ec2PublicIPs.txt]
+[instances][cflab] 5 instances found.
 ```
 
 **Example 2: obtain only userData attributes for EC2 instances**  
@@ -492,6 +516,29 @@ This command enumerates resource counts by service by region. Quickly find out w
 [inventory] Output written to [cloudfox-output/aws/cf-exec/csv/inventory-global.csv]
 [inventory] 70 resources enumerated in the services we looked at. This is NOT the total number of resources in the account.
 ```
+
+## Lambda
+Lists the lambda functions in the account, including which one's have admin roles attached. Also gives you handy commands for downloading each function.
+
+**Example:**
+```
+❯ cloudfox aws --profile cflab -v2 lambda
+[🦊 cloudfox v1.8.0 🦊 ] AWS Caller Identity: arn:aws:iam::049881439828:user/seth
+[lambdas][cflab] Enumerating lambdas for account 049881439828.
+[lambdas] Status: 21/21 regions complete (4 errors -- For details check /Users/sethart/.cloudfox/cloudfox-error.log)
+╭─────────┬───────────┬──────────────┬─────────────────────────────────────────┬──────────────╮
+│ Service │  Region   │ Resource Arn │                  Role                   │ isAdminRole? │
+├─────────┼───────────┼──────────────┼─────────────────────────────────────────┼──────────────┤
+│ Lambda  │ us-west-2 │ lambda3      │ arn:aws:iam::049881439828:role/role3    │ No           │
+│ Lambda  │ us-west-2 │ lambda2      │ arn:aws:iam::049881439828:role/adams    │ YES          │
+│ Lambda  │ us-west-2 │ lambda1      │ arn:aws:iam::049881439828:role/aaronson │ No           │
+╰─────────┴───────────┴──────────────┴─────────────────────────────────────────┴──────────────╯
+[lambdas] Output written to [cloudfox-output/aws/cflab/table/lambdas.txt]
+[lambdas] Output written to [cloudfox-output/aws/cflab/csv/lambdas.csv]
+[lambdas][cflab] Loot written to [cloudfox-output/aws/cflab/loot/lambda-get-function-commands.txt]
+[lambdas][cflab] 3 lambdas found.
+```
+
 
 ## Outbound Assumed Roles
 List the roles that have been assumed by principals in this account. This is an excellent way to find outbound attack paths that lead into other accounts.
@@ -606,6 +653,26 @@ Enumerates IAM users and Roles so you have the data at your fingertips.
 [principals] 31 IAM principals found.
 ```
 
+## ram
+List all resources in this account that are shared with other accounts, or resources from other accounts that are shared with this account. Useful for cross-account attack paths.
+
+**Example:**
+```
+❯ cloudfox aws --profile cflab -v2 ram
+[🦊 cloudfox v1.8.0 🦊 ] AWS Caller Identity: arn:aws:iam::049881439828:user/seth
+[ram][cflab] Enumerating shared resources for account 049881439828.
+[ram] Status: 21/21 regions complete (8 errors -- For details check /Users/sethart/.cloudfox/cloudfox-error.log)
+╭─────────┬───────────┬────────────┬───────────────────┬──────────────┬─────────────────────────────────────────────────────╮
+│ Service │  Region   │ Share Name │       Type        │    Owner     │                     Share Type                      │
+├─────────┼───────────┼────────────┼───────────────────┼──────────────┼─────────────────────────────────────────────────────┤
+│ RAM     │ us-east-1 │ ram_test   │ ec2:Subnet        │ 289507344597 │ Inbound share (Another account shared this with me) │
+│ RAM     │ us-east-1 │ ram_test   │ codebuild:Project │ 289507344597 │ Inbound share (Another account shared this with me) │
+╰─────────┴───────────┴────────────┴───────────────────┴──────────────┴─────────────────────────────────────────────────────╯
+[ram] Output written to [cloudfox-output/aws/cflab/table/ram.txt]
+[ram] Output written to [cloudfox-output/aws/cflab/csv/ram.csv]
+[ram][cflab] 2 resources found.
+```
+
 ## role-trusts
 This command will search IAM role trust policies for trusts to a specific principal or an AWS account. This is particularly useful when assessing privilege escalation paths through assume role actions. In most cases, the assuming role will also need to have the "sts:AssumeRole" permission, however if the trusted principal is specifically named in the trust policy and belongs in the same account as the trusting role, the the trusted role does not need the "sts:AssumeRole" permission.  
 
@@ -715,6 +782,39 @@ This command lists secrets from SecretsManager and SSM. Look for interesting sec
 [secrets] 7 secrets found.
 ```
 
+## tags
+List all resources with tags and all of the tags. This can be used similar to inventory as another method to identify what types of resources exist in an account.
+
+**Example:**
+```
+❯ cloudfox aws --profile cflab -v2 tags
+[🦊 cloudfox v1.8.0 🦊 ] AWS Caller Identity: arn:aws:iam::049881439828:user/seth
+[tags][cflab] Enumerating tags for account 049881439828.
+[tags] Status: 21/21 regions complete (4 errors -- For details check /Users/sethart/.cloudfox/cloudfox-error.log)
+╭──────────────────────┬───────────┬─────────────────────────┬───────────────────────────────┬──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│       Service        │  Region   │          Type           │              Key              │                                                        Value                                                         │
+├──────────────────────┼───────────┼─────────────────────────┼───────────────────────────────┼──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ ec2                  │ us-west-2 │ subnet                  │ Name                          │ cloudfox Operational Subnet 2                                                                                        │
+│ ec2                  │ us-west-2 │ route-table             │ Name                          │ cloudfox Public Route Table                                                                                          │
+│ ec2                  │ us-west-2 │ security-group          │ Name                          │ allow_ssh_from_world                                                                                                 │
+│ ec2                  │ us-west-2 │ instance                │ Name                          │ instance2                                                                                                            │
+│ ec2                  │ us-west-2 │ instance                │ Name                          │ instance3                                                                                                            │
+│ ec2                  │ us-west-2 │ instance                │ aws:cloudformation:stack-name │ token                                                                                                                │
+... omitted for brevity...
+│ secretsmanager       │ us-west-2 │ secret                  │ Name                          │ App Secret                                                                                                           │
+│ secretsmanager       │ us-west-2 │ secret                  │ aws:cloudformation:stack-id   │ arn:aws:cloudformation:us-west-2:049881439828:stack/privesc-cloudformationStack/24092300-4a49-11ed-a9d0-0666e24333c1 │
+│ secretsmanager       │ us-west-2 │ secret                  │ aws:cloudformation:logical-id │ Secret1                                                                                                              │
+│ secretsmanager       │ us-west-2 │ secret                  │ Name                          │ Database Secret                                                                                                      │
+│ secretsmanager       │ us-west-2 │ secret                  │ aws:cloudformation:stack-name │ privesc-cloudformationStack                                                                                          │
+│ secretsmanager       │ us-west-2 │ secret                  │ Name                          │ scenario1 Secret                                                                                                     │
+│ sqs                  │ us-west-2 │ terraform-example-queue │ Environment                   │ production
+╰──────────────────────┴───────────┴─────────────────────────┴───────────────────────────────┴──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+[tags] Output written to [cloudfox-output/aws/cflab/table/tags.txt]
+[tags] Output written to [cloudfox-output/aws/cflab/csv/tags.csv]
+[tags][cflab] 39 tags found.
+[tags][cflab] 26 unique resources with tags found.
+
+```
 
 
 
