@@ -32,73 +32,80 @@ For help with a specific subcommand:
 ```
 
 ## Instances Map
-This command enumerates the Compute instances' userful information in all in all available resource groups and subscriptions.
+This command enumerates the Compute instances' userful information at subscription or tenant level
 
-**Example 1: enumerating general information about compute instances in all resource groups and subscriptions available to the client**  
+**Example 1: enumerating instances for a specific subscription**  
 ```
-# ./cloudfox azure instances-map --output table                                      
-[*] Enumerating compute instances for all subscriptions...
-[*] aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa... done!
-[*] bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbbb... done!
-
-[*] Preparing output...
-
- RESOURCE_GROUP   NAME      OS                              ADMIN_USERNAME   INTERNAL_IPS          EXTERNAL_IPS                    
----------------- --------- ------------------------------- ---------------- --------------------- ---------------------------------
- Test1            TestVM1   WindowsServer 2019-Datacenter   adminuser        [10.0.1.5 10.0.1.7]   [20.106.248.146 20.106.248.183] 
- Test1            TestVM2   WindowsServer 2019-Datacenter   adminuser        [10.0.1.4]            [20.106.248.25]                 
- Test2            TestVM3   WindowsServer 2019-Datacenter   adminuser        [10.0.1.6]            [13.64.170.251]   
+./cloudfox azure instances --subscription AAAAAAAA-AAAA-AAAA-AAAA-AAAAAAAA
+[🦊 cloudfox DEV 🦊 ][instances] Enumerating VMs for subscription AAAAAAAA-AAAA-AAAA-AAAA-AAAAAAAA
+╭─────────────────┬──────────┬─────────────┬─────────────┬─────────────┬────────────────┬─────────────────╮
+│ Subscription ID │ VM Name  │ VM Location │ Private IPs │ Public IPs  │ Admin Username │ Resource Group  │
+│                 │          │             │             │             │                │      Name       │
+├─────────────────┼──────────┼─────────────┼─────────────┼─────────────┼────────────────┼─────────────────┤
+│ AAAAAAAA-AAAA-- │ TestVM-1 │ us-east-1   │ 192.168.0.1 │ 72.88.100.1 │ admin          │ ResourceGroupA1 │
+│ AAAA-AAAA-AAAA- │          │             │ 192.168.0.2 │ 72.88.100.2 │                │                 │
+│ AAAA            │          │             │             │             │                │                 │
+│ AAAAAAAA-AAAA-- │ TestVM-3 │ us-east-2   │ 192.168.0.5 │ 72.88.100.5 │ admin          │ ResourceGroupA1 │
+│ AAAA-AAAA-AAAA- │          │             │             │             │                │                 │
+│ AAAA            │          │             │             │             │                │                 │
+│ AAAAAAAA-AAAA-- │ TestVM-2 │ us-west-2   │ 192.168.0.3 │ 72.88.100.3 │ admin          │ ResourceGroupA2 │
+│ AAAA-AAAA-AAAA- │          │             │ 192.168.0.4 │ 72.88.100.4 │                │                 │
+│ AAAA            │          │             │             │             │                │                 │
+╰─────────────────┴──────────┴─────────────┴─────────────┴─────────────┴────────────────┴─────────────────╯
+[instances] Output written to [cloudfox-output/azure/subscriptions/AAAAAAAA-AAAA-AAAA-AAAA-AAAAAAAA/table/instances.txt]  
 ```
 
-**Example 2: enumerating general information about compute instances for a specific resource group available to the client**
+**Example 2: enumerating instances for a specific tenant**
 ```
-# ./cloudfox azure instances-map --resource-group Test2 --output csv
-[*] Enumerating compute instances for all subscriptions...
-[*] aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa... done!
-[*] bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbbb... done!
-
-[*] Preparing output...
-
-RESOURCE_GROUP, NAME, OS, ADMIN_USERNAME, INTERNAL_IPS, EXTERNAL_IPS
-Test2, TestVM3, WindowsServer 2019-Datacenter, adminuser, [10.0.1.6], [13.64.170.251]
+./cloudfox azure instances --tenant 11111111-1111-1111-1111-11111111
+[🦊 cloudfox DEV 🦊 ][instances] Enumerating VMs for tenant 11111111-1111-1111-1111-11111111
+╭─────────────────┬──────────┬─────────────┬─────────────┬─────────────┬────────────────┬─────────────────╮
+│ Subscription ID │ VM Name  │ VM Location │ Private IPs │ Public IPs  │ Admin Username │ Resource Group  │
+│                 │          │             │             │             │                │      Name       │
+├─────────────────┼──────────┼─────────────┼─────────────┼─────────────┼────────────────┼─────────────────┤
+│ AAAAAAAA-AAAA-- │ TestVM-1 │ us-east-1   │ 192.168.0.1 │ 72.88.100.1 │ admin          │ ResourceGroupA1 │
+│ AAAA-AAAA-AAAA- │          │             │ 192.168.0.2 │ 72.88.100.2 │                │                 │
+│ AAAA            │          │             │             │             │                │                 │
+│ AAAAAAAA-AAAA-- │ TestVM-3 │ us-east-2   │ 192.168.0.5 │ 72.88.100.5 │ admin          │ ResourceGroupA1 │
+│ AAAA-AAAA-AAAA- │          │             │             │             │                │                 │
+│ AAAA            │          │             │             │             │                │                 │
+│ AAAAAAAA-AAAA-- │ TestVM-2 │ us-west-2   │ 192.168.0.3 │ 72.88.100.3 │ admin          │ ResourceGroupA2 │
+│ AAAA-AAAA-AAAA- │          │             │ 192.168.0.4 │ 72.88.100.4 │                │                 │
+│ AAAA            │          │             │             │             │                │                 │
+╰─────────────────┴──────────┴─────────────┴─────────────┴─────────────┴────────────────┴─────────────────╯
+[instances] Output written to [cloudfox-output/azure/tenants/11111111-1111-1111-1111-11111111/table/instances.txt]
 ```
 
 ## RBAC Map
-This command maps the role assignments to all principals.
+This command maps the Azure RBAC role assignments at subscription or tenant level
 
-**Example 1: enumerating all role assignments for all principals in all available tenants, subs and resource groups**  
+**Example 1: enumerating Azure RBAC role assignment at subscription level**  
 ```
-# ./cloudfox azure rbac-map
-[*] Entering tenant: 1111111111-1111-1111-1111-111111111111
-[*] Enumerating 2 users...
-[*] Done!
-[*] Enumerating 322 roles in subscription aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa...
-[*] Enumerating 322 roles in subscription bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbbb...
-[*] Done!
-[*] Enumerating 3 role assignments in subscription aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa...
-[*] Enumerating 1 role assignments in subscription bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbbb...
-[*] Done!
-
- PRINCIPAL_NAME      PRINCIPAL_ID                           PRINCIPAL_TYPE   ROLE_NAME     SCOPE_LEVEL      SCOPE_NAME                           
-------------------- -------------------------------------- ---------------- ------------- ---------------- --------------------------------------
- Carlos Vendramini   73d5b926-b258-47a2-891c-b14bf9da5dde   User             Owner         subscriptions    aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa 
- None                00472a46-e07f-43af-a9a0-c1576171e83d   Other            Contributor   subscriptions    aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa 
- Example User        6d1df2ce-44e2-4a84-b22a-4755d1fcbd65   User             Reader        resourceGroups   NetworkWatcherRG                     
- Carlos Vendramini   73d5b926-b258-47a2-891c-b14bf9da5dde   User             Owner         subscriptions    bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbbb
+./cloudfox azure rbac --subscription AAAAAAAA-AAAA-AAAA-AAAA-AAAAAAAA
+[🦊 cloudfox DEV 🦊 ][rbac] Enumerating RBAC permissions for subscription AAAAAAAA-AAAA-AAAA-AAAA-AAAAAAAA
+╭───────────┬─────────────┬─────────────────────────────────────────────────╮
+│ User Name │  Role Name  │                   Role Scope                    │
+├───────────┼─────────────┼─────────────────────────────────────────────────┤
+│ User 1    │ Reader      │ /subscriptions/AAAAAAAA-AAAA-AAAA-AAAA-AAAAAAAA │
+│ User 2    │ Contributor │ /subscriptions/AAAAAAAA-AAAA-AAAA-AAAA-AAAAAAAA │
+╰───────────┴─────────────┴─────────────────────────────────────────────────╯
+[rbac] Output written to [cloudfox-output/azure/subscriptions/AAAAAAAA-AAAA-AAAA-AAAA-AAAAAAAA/table/rbac.txt]
 ```
-**Example 2: enumerating all role assignments for a specific user**  
+**Example 2: enumerating Azure RBAC role assignment at tenant level**  
 ```
-# ./cloudfox azure rbac-map --user "Example User" --output csv
-[*] Entering tenant: 1111111111-1111-1111-1111-111111111111
-[*] Enumerating 2 users...
-[*] Done!
-[*] Enumerating 322 roles in subscription aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa...
-[*] Enumerating 322 roles in subscription bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbbb...
-[*] Done!
-[*] Enumerating 3 role assignments in subscription aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa...
-[*] Enumerating 1 role assignments in subscription bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbbb...
-[*] Done!
-
-PRINCIPAL_NAME, PRINCIPAL_ID, PRINCIPAL_TYPE, ROLE_NAME, SCOPE_LEVEL, SCOPE_NAME
-Example User, 6d1df2ce-44e2-4a84-b22a-4755d1fcbd65, User, Reader, resourceGroups, NetworkWatcherRG
+./cloudfox azure rbac --tenant 11111111-1111-1111-1111-11111111
+[🦊 cloudfox DEV 🦊 ][rbac] Enumerating RBAC permissions for tenant 11111111-1111-1111-1111-11111111
+╭───────────┬─────────────────────────┬─────────────────────────────────────────────────╮
+│ User Name │        Role Name        │                   Role Scope                    │
+├───────────┼─────────────────────────┼─────────────────────────────────────────────────┤
+│ User 1    │ Reader                  │ /subscriptions/AAAAAAAA-AAAA-AAAA-AAAA-AAAAAAAA │
+│ User 2    │ Contributor             │ /subscriptions/AAAAAAAA-AAAA-AAAA-AAAA-AAAAAAAA │
+│ User 1    │ Data Labeling - Labeler │ /subscriptions/BBBBBBBB-BBBB-BBBB-BBBB-BBBBBBBB │
+│ User 3    │ Data Labeling - Labeler │ /subscriptions/BBBBBBBB-BBBB-BBBB-BBBB-BBBBBBBB │
+│ User 1    │ Reader                  │ /subscriptions/AAAAAAAA-AAAA-AAAA-AAAA-AAAAAAAA │
+│ User 2    │ Contributor             │ /subscriptions/AAAAAAAA-AAAA-AAAA-AAAA-AAAAAAAA │
+│ User 1    │ Data Labeling - Labeler │ /subscriptions/BBBBBBBB-BBBB-BBBB-BBBB-BBBBBBBB │
+│ User 3    │ Data Labeling - Labeler │ /subscriptions/BBBBBBBB-BBBB-BBBB-BBBB-BBBBBBBB │
+╰───────────┴─────────────────────────┴─────────────────────────────────────────────────╯
+[rbac] Output written to [cloudfox-output/azure/tenants/11111111-1111-1111-1111-11111111/table/rbac.txt]
 ```
