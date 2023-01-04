@@ -26,7 +26,7 @@ To list Azure commands:
 ```
 # ./cloudfox azure -h
 ```
-For help with each command:
+For help with a specific subcommand:
 ```
 ./cloudfox azure [command_name] -h
 ```
