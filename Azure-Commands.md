@@ -1,8 +1,3 @@
-| Command Name | Description |
-| - | - |
-| [Instances Map](#instances-map) | Enumerates useful information for Compute instances in all available resource groups and subs |
-| [RBAC Map](#rbac-map) | Enumerates Role Assignments for all available tenants |
-
 Before you can use the Azure commands, you need to:
 1. Install [Azure CLI](https://docs.microsoft.com/en-us/cli/azure/install-azure-cli)
 2. Authenticate with the client:
