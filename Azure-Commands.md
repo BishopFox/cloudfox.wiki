@@ -34,7 +34,7 @@ For help with a specific subcommand:
 CloudFox offers a `--wrap` flag for all subcommands that will adjust the table output to the terminal screen when used. This flag does not have any effect on output files.
 
 ## Whoami
-The whoami command displays information on the current tenant, subscriptions and resource groups available to your current Azure CLI session.
+The whoami command displays information on the current tenant, subscriptions and resource groups available to your current Azure CLI session. This is useful to provide situation awareness on what tenant and subscription IDs to use with the other sub commands.
 ```
 ./cloudfox azure whoami
 [🦊 cloudfox DEV 🦊 ][whoami] Enumerating Azure CLI sessions...
