@@ -33,8 +33,25 @@ For help with a specific subcommand:
 
 CloudFox offer a `--wrap` flag for all subcommands that will adjust the table output to the terminal screen when used. This flag does not have any effect on output files.
 
-## Instances Map
-This command enumerates the Compute instances' userful information at subscription or tenant level
+## Whoami
+The whoami command displays information on the current tenant, subscriptions and resource groups available to your current Azure CLI session.
+```
+./cloudfox azure whoami
+[🦊 cloudfox DEV 🦊 ][whoami] Enumerating Azure CLI sessions...
+╭──────────────────────────────────┬──────────────────────────────────┬───────────────────┬─────────────────┬────────┬─────────────────╮
+│            Tenant ID             │         Subscription ID          │ Subscription Name │     RG Name     │ Region │     Domain      │
+├──────────────────────────────────┼──────────────────────────────────┼───────────────────┼─────────────────┼────────┼─────────────────┤
+│ 11111111-1111-1111-1111-11111111 │ AAAAAAAA-AAAA-AAAA-AAAA-AAAAAAAA │ SubscriptionA     │ ResourceGroupA1 │ eastus │ cloudfox1.local │
+│ 11111111-1111-1111-1111-11111111 │ AAAAAAAA-AAAA-AAAA-AAAA-AAAAAAAA │ SubscriptionA     │ ResourceGroupA2 │ eastus │ cloudfox1.local │
+│ 11111111-1111-1111-1111-11111111 │ BBBBBBBB-BBBB-BBBB-BBBB-BBBBBBBB │ SubscriptionB     │ ResourceGroupB1 │ eastus │ cloudfox1.local │
+│ 11111111-1111-1111-1111-11111111 │ BBBBBBBB-BBBB-BBBB-BBBB-BBBBBBBB │ SubscriptionB     │ ResourceGroupB2 │ eastus │ cloudfox1.local │
+│ 22222222-2222-2222-2222-22222222 │ CCCCCCCC-CCCC-CCCC-CCCC-CCCCCCCC │ SubscriptionC     │ ResourceGroupC1 │ eastus │ cloudfox2.local │
+│ 22222222-2222-2222-2222-22222222 │ CCCCCCCC-CCCC-CCCC-CCCC-CCCCCCCC │ SubscriptionC     │ ResourceGroupC2 │ eastus │ cloudfox2.local │
+╰──────────────────────────────────┴──────────────────────────────────┴───────────────────┴─────────────────┴────────┴─────────────────╯
+```
+
+## Instances
+The `instances` command enumerates the Compute instances' userful information at subscription or tenant level
 
 **Example 1: enumerating instances for a specific subscription**  
 ```
@@ -70,8 +87,8 @@ This command enumerates the Compute instances' userful information at subscripti
 [instances] Output written to [cloudfox-output/azure/subscriptions/AAAAAAAA-AAAA-AAAA-AAAA-AAAAAAAA/csv/instances.csv]
 ```
 
-## RBAC Map
-This command maps the Azure RBAC role assignments at subscription or tenant level
+## RBAC
+The `rbac` command maps the Azure RBAC role assignments at subscription or tenant level
 
 **Example 1: enumerating Azure RBAC role assignment at subscription level**  
 ```
@@ -104,4 +121,36 @@ This command maps the Azure RBAC role assignments at subscription or tenant leve
 ╰───────────┴─────────────────────────┴─────────────────────────────────────────────────╯
 [rbac] Output written to [cloudfox-output/azure/tenants/11111111-1111-1111-1111-11111111/table/rbac.txt]
 [rbac] Output written to [cloudfox-output/azure/tenants/11111111-1111-1111-1111-11111111/csv/rbac.csv]
+```
+
+## Storage
+The `storage` command is still under development. Currently it only displays limited data about the storage accounts as shown in the examples below.
+
+**Example 1: enumerating storage accounts at subscription level**  
+```
+./cloudfox az storage --tenant 11111111-1111-1111-1111-11111111
+[🦊 cloudfox DEV 🦊 ][storage] Enumerating storage accounts for tenant 11111111-1111-1111-1111-11111111
+╭──────────────────────────────────┬──────────────────────┬─────────────────┬─────────────────────╮
+│         Subscription ID          │ Storage Account Name │      Kind       │ Public Blob Allowed │
+├──────────────────────────────────┼──────────────────────┼─────────────────┼─────────────────────┤
+│ AAAAAAAA-AAAA-AAAA-AAAA-AAAAAAAA │ Storage-12345        │ KindBlobStorage │ true                │
+│ AAAAAAAA-AAAA-AAAA-AAAA-AAAAAAAA │ Storage-678910       │ KindStorageV2   │ false               │
+│ BBBBBBBB-BBBB-BBBB-BBBB-BBBBBBBB │ Storage-1112131415   │ KindStorageV2   │ true                │
+│ BBBBBBBB-BBBB-BBBB-BBBB-BBBBBBBB │ Storage-16171819     │ KindStorageV2   │ false               │
+╰──────────────────────────────────┴──────────────────────┴─────────────────┴─────────────────────╯
+[storage] Output written to [cloudfox-output/azure/tenants/11111111-1111-1111-1111-11111111/table/storage.txt]
+[storage] Output written to [cloudfox-output/azure/tenants/11111111-1111-1111-1111-11111111/csv/storage.csv]
+```
+**Example 2: enumerating storage accounts at tenant level**  
+```
+./cloudfox az storage --subscription BBBBBBBB-BBBB-BBBB-BBBB-BBBBBBBB
+[🦊 cloudfox DEV 🦊 ][storage] Enumerating storage accounts for subscription BBBBBBBB-BBBB-BBBB-BBBB-BBBBBBBB
+╭──────────────────────────────────┬──────────────────────┬───────────────┬─────────────────────╮
+│         Subscription ID          │ Storage Account Name │     Kind      │ Public Blob Allowed │
+├──────────────────────────────────┼──────────────────────┼───────────────┼─────────────────────┤
+│ BBBBBBBB-BBBB-BBBB-BBBB-BBBBBBBB │ Storage-1112131415   │ KindStorageV2 │ true                │
+│ BBBBBBBB-BBBB-BBBB-BBBB-BBBBBBBB │ Storage-16171819     │ KindStorageV2 │ false               │
+╰──────────────────────────────────┴──────────────────────┴───────────────┴─────────────────────╯
+[storage] Output written to [cloudfox-output/azure/subscriptions/BBBBBBBB-BBBB-BBBB-BBBB-BBBBBBBB/table/storage.txt]
+[storage] Output written to [cloudfox-output/azure/subscriptions/BBBBBBBB-BBBB-BBBB-BBBB-BBBBBBBB/csv/storage.csv]
 ```
