@@ -31,7 +31,7 @@ For help with a specific subcommand:
 ./cloudfox azure [command_name] -h
 ```
 
-CloudFox offer a `--wrap` flag for all subcommands that will adjust the table output to the terminal screen when used. This flag does not have any effect on output files.
+CloudFox offers a `--wrap` flag for all subcommands that will adjust the table output to the terminal screen when used. This flag does not have any effect on output files.
 
 ## Whoami
 The whoami command displays information on the current tenant, subscriptions and resource groups available to your current Azure CLI session.
