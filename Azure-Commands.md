@@ -126,7 +126,7 @@ The `rbac` command maps the Azure RBAC role assignments at subscription or tenan
 ## Storage
 The `storage` command is still under development. Currently it only displays limited data about the storage accounts as shown in the examples below.
 
-**Example 1: enumerating storage accounts at subscription level**  
+**Example 1: enumerating storage accounts at tenant level**  
 ```
 ./cloudfox az storage --tenant 11111111-1111-1111-1111-11111111
 [🦊 cloudfox DEV 🦊 ][storage] Enumerating storage accounts for tenant 11111111-1111-1111-1111-11111111
@@ -141,7 +141,7 @@ The `storage` command is still under development. Currently it only displays lim
 [storage] Output written to [cloudfox-output/azure/tenants/11111111-1111-1111-1111-11111111/table/storage.txt]
 [storage] Output written to [cloudfox-output/azure/tenants/11111111-1111-1111-1111-11111111/csv/storage.csv]
 ```
-**Example 2: enumerating storage accounts at tenant level**  
+**Example 2: enumerating storage accounts at subscription level**  
 ```
 ./cloudfox az storage --subscription BBBBBBBB-BBBB-BBBB-BBBB-BBBBBBBB
 [🦊 cloudfox DEV 🦊 ][storage] Enumerating storage accounts for subscription BBBBBBBB-BBBB-BBBB-BBBB-BBBBBBBB
