@@ -47,83 +47,164 @@ For help with each command:
 This command runs all other commands. All CloudFox commands are read-only and will not cause any state change operations.
 
 ```
-./cloudfox aws --profile cf-exec all-checks
-[🦊 cloudfox v1.6.0 🦊 ] AWS Caller Identity: arn:aws:iam::049881439828:user/terraform-user
+❯ cloudfox aws -p cflab all-checks
+[🦊 cloudfox v1.9.0 🦊 ] AWS Caller Identity: arn:aws:iam::049881439828:user/terraform-user
 [🦊 cloudfox 🦊 ] Getting a lay of the land, aka "What regions is this account using?"
-[inventory] Enumerating selected services in all regions for account 049881439828.
-[inventory] Supported Services: ApiGateway, ApiGatewayv2, AppRunner, CloudFormation, Cloudfront, EC2, EKS,
-[inventory] 			ELB, ELBv2, Grafana, IAM, Lambda, Lightsail, MQ, OpenSearch, RDS, S3, SecretsManager, SSM
-[inventory] Status: 336/336 tasks complete (86 errors -- For details check /Users/sethart/.cloudfox/cloudfox-error.log)
-[inventory] Output written to [cloudfox-output/aws/cf-prod/table/inventory.txt]
-[inventory-global] Output written to [cloudfox-output/aws/cf-prod/table/inventory-global.txt]
-[inventory] 68 resources enumerated in the services we looked at. This is NOT the total number of resources in the account.
+[inventory][cflab] Enumerating selected services in all regions for account 049881439828.
+[inventory][cflab] Supported Services: ApiGateway, ApiGatewayv2, AppRunner, CloudFormation, Cloudfront, DynamoDB,
+[inventory][cflab] 			EC2, ECS, EKS, ELB, ELBv2, Glue, Grafana, IAM, Lambda, Lightsail, MQ,
+[inventory][cflab] 			OpenSearch, RDS, S3, SecretsManager, SNS, SQS, SSM
+[inventory] Status: 364/364 tasks complete (9 errors -- For details check /Users/sethart/.cloudfox/cloudfox-error.log)
+[inventory] Output written to [cloudfox-output/aws/cflab/table/inventory.txt]
+[inventory] Output written to [cloudfox-output/aws/cflab/csv/inventory.csv]
+[inventory] Output written to [cloudfox-output/aws/cflab/table/inventory-global.txt]
+[inventory] Output written to [cloudfox-output/aws/cflab/csv/inventory-global.csv]
+[inventory][cflab] 69 resources found in the services we looked at. This is NOT the total number of resources in the account.
+[tags][cflab] Enumerating tags for account 049881439828.
+[tags] Status: 17/17 regions complete (0 errors -- For details check /Users/sethart/.cloudfox/cloudfox-error.log)
+[tags] Output written to [cloudfox-output/aws/cflab/table/tags.txt]
+[tags] Output written to [cloudfox-output/aws/cflab/csv/tags.csv]
+[tags][cflab] 37 tags found.
+[tags][cflab] 25 unique resources with tags found.
 [🦊 cloudfox 🦊 ] Gathering the info you'll want for your application & service enumeration needs.
-[instances] Enumerating EC2 instances in all regions for account 049881439828
-[instances] Status: 21/21 tasks complete (4 errors -- For details check /Users/sethart/.cloudfox/cloudfox-error.log)
-[instances] Output written to [cloudfox-output/aws/cf-prod/table/instances.txt]
-[instances] Loot written to [cloudfox-output/aws/cf-prod/loot/instances-ec2PrivateIPs.txt]
-[instances] Loot written to [cloudfox-output/aws/cf-prod/loot/instances-ec2PublicIPs.txt]
-[instances] 7 instances found.
-[route53] Enumerating Route53 for account 049881439828.
-[route53] No DNS records found, skipping the creation of an output file.
-[filesystems] Enumerating filesystems for account 049881439828.
-[filesystems] Supported Services: EFS, FSx
-[filesystems] Status: 0/0 tasks complete (0 errors -- For details check /Users/sethart/.cloudfox/cloudfox-error.log)
-[filesystems] No filesystems found, skipping the creation of an output file.
-[endpoints] Enumerating endpoints for account 049881439828.
-[endpoints] Supported Services: App Runner, APIGateway, ApiGatewayV2, Cloudfront, EKS, ELB, ELBv2, Grafana,
-[endpoints] 			Lambda, MQ, OpenSearch, Redshift, RDS
-[endpoints] Status: 274/274 tasks complete (68 errors -- For details check /Users/sethart/.cloudfox/cloudfox-error.log)
-[endpoints] Output written to [cloudfox-output/aws/cf-prod/table/endpoints.txt]
-[endpoints] Loot written to [cloudfox-output/aws/cf-prod/loot/endpoints-UrlsOnly.txt]
-[endpoints] 5 endpoints enumerated.
+[instances][cflab] Enumerating EC2 instances in all regions for account 049881439828
+[instances][cflab] Attempting to build a PrivEsc graph in memory using local pmapper data if it exists on the filesystem.
+[instances][cflab] Found pmapper data for this account. Using it for role analysis.
+[instances] Status: 17/17 tasks complete (0 errors -- For details check /Users/sethart/.cloudfox/cloudfox-error.log)
+[instances] Output written to [cloudfox-output/aws/cflab/table/instances.txt]
+[instances] Output written to [cloudfox-output/aws/cflab/csv/instances.csv]
+[instances][cflab] Loot written to [cloudfox-output/aws/cflab/loot/instances-ec2PrivateIPs.txt]
+[instances][cflab] Loot written to [cloudfox-output/aws/cflab/loot/instances-ec2PublicIPs.txt]
+[instances][cflab] 5 instances found.
+[lambdas][cflab] Enumerating lambdas for account 049881439828.
+[lambdas][cflab] Attempting to build a PrivEsc graph in memory using local pmapper data if it exists on the filesystem.
+[lambdas][cflab] Found pmapper data for this account. Using it for role analysis.
+[lambdas] Status: 17/17 regions complete (0 errors -- For details check /Users/sethart/.cloudfox/cloudfox-error.log)
+[lambdas] Output written to [cloudfox-output/aws/cflab/table/lambdas.txt]
+[lambdas] Output written to [cloudfox-output/aws/cflab/csv/lambdas.csv]
+[lambdas][cflab] Loot written to [cloudfox-output/aws/cflab/loot/lambda-get-function-commands.txt]
+[lambdas][cflab] 2 lambdas found.
+[route53][cflab] Enumerating Route53 for account 049881439828.
+[route53][cflab] No DNS records found, skipping the creation of an output file.
+[filesystems][cflab] Enumerating filesystems for account 049881439828.
+[filesystems][cflab] Supported Services: EFS, FSx
+[filesystems] Status: 34/34 tasks complete (0 errors -- For details check /Users/sethart/.cloudfox/cloudfox-error.log)
+[filesystems] Output written to [cloudfox-output/aws/cflab/table/filesystems.txt]
+[filesystems] Output written to [cloudfox-output/aws/cflab/csv/filesystems.csv]
+[filesystems][cflab] Loot written to [cloudfox-output/aws/cflab/loot/filesystems-mount-commands.txt]
+[filesystems][cflab] 1 filesystems found.
+[endpoints][cflab] Enumerating endpoints for account 049881439828.
+[endpoints][cflab] Supported Services: App Runner, APIGateway, ApiGatewayV2, Cloudfront, EKS, ELB, ELBv2, Grafana,
+[endpoints][cflab] 			Lambda, MQ, OpenSearch, Redshift, RDS
+[endpoints] Status: 212/212 tasks complete (9 errors -- For details check /Users/sethart/.cloudfox/cloudfox-error.log)
+[endpoints] Output written to [cloudfox-output/aws/cflab/table/endpoints.txt]
+[endpoints] Output written to [cloudfox-output/aws/cflab/csv/endpoints.csv]
+[endpoints][cflab] Loot written to [cloudfox-output/aws/cflab/loot/endpoints-UrlsOnly.txt]
+[endpoints][cflab] 3 endpoints found.
+[ecs-tasks][cflab] Enumerating ECS tasks in all regions for account 049881439828
+[ecs-tasks][cflab] Attempting to build a PrivEsc graph in memory using local pmapper data if it exists on the filesystem.
+[ecs-tasks][cflab] Found pmapper data for this account. Using it for role analysis.
+[ecs-tasks] Status: 17/17 tasks complete (0 errors -- For details check /Users/sethart/.cloudfox/cloudfox-error.log)
+[ecs-tasks] Output written to [cloudfox-output/aws/cflab/table/ecs-tasks.txt]
+[ecs-tasks] Output written to [cloudfox-output/aws/cflab/csv/ecs-tasks.csv]
+[ecs-tasks][cflab] Loot written to [cloudfox-output/aws/cflab/loot/ecs-tasks-PrivateIPs.txt]
+[ecs-tasks][cflab] Loot written to [cloudfox-output/aws/cflab/loot/ecs-tasks-PublicIPs.txt]
+[ecs-tasks][cflab] 1 ECS tasks found.
+[eks][cflab] Enumerating EKS clusters for account 049881439828.
+[eks][cflab] Attempting to build a PrivEsc graph in memory using local pmapper data if it exists on the filesystem.
+[eks][cflab] Found pmapper data for this account. Using it for role analysis.
+[eks] Status: 17/17 regions complete (0 errors -- For details check /Users/sethart/.cloudfox/cloudfox-error.log)
+[eks][cflab] No clusters found, skipping the creation of an output file.
+[elastic-network-interfaces][cflab] Enumerating elastic network interfaces in all regions for account 049881439828
+[elastic-network-interfaces] Status: 17/17 tasks complete (0 errors -- For details check /Users/sethart/.cloudfox/cloudfox-error.log)
+[elastic-network-interfaces] Output written to [cloudfox-output/aws/cflab/table/elastic-network-interfaces.txt]
+[elastic-network-interfaces] Output written to [cloudfox-output/aws/cflab/csv/elastic-network-interfaces.csv]
+[elastic-network-interfaces][cflab] Loot written to [cloudfox-output/aws/cflab/loot/elastic-network-interfaces-PrivateIPs.txt]
+[elastic-network-interfaces][cflab] Loot written to [cloudfox-output/aws/cflab/loot/elastic-network-interfaces-PublicIPs.txt]
+[elastic-network-interfaces][cflab] 9 elastic network interfaces found.
 [🦊 cloudfox 🦊 ] Looking for secrets hidden between the seat cushions.
-[instances] Enumerating EC2 instances in all regions for account 049881439828
-[instances] Status: 21/21 tasks complete (4 errors -- For details check /Users/sethart/.cloudfox/cloudfox-error.log)
-[instance-userdata] Loot written to [cloudfox-output/aws/cf-prod/loot/instance-userdata.txt]
-[env-vars] Enumerating environment variables in all regions for account 049881439828.
-[env-vars] Supported Services: App Runner, Elastic Container Service, Lambda, Lightsail Containers, Sagemaker
-[env-vars] Status: 105/105 tasks complete (48 errors -- For details check /Users/sethart/.cloudfox/cloudfox-error.log)
-[env-vars] Output written to [cloudfox-output/aws/cf-prod/table/env-vars.txt]
-[env-vars] 5 environment variables found.
+[instances][cflab] Enumerating EC2 instances in all regions for account 049881439828
+[instances][cflab] Attempting to build a PrivEsc graph in memory using local pmapper data if it exists on the filesystem.
+[instances][cflab] Found pmapper data for this account. Using it for role analysis.
+[instances] Status: 17/17 tasks complete (0 errors -- For details check /Users/sethart/.cloudfox/cloudfox-error.log)
+[instance-userdata][cflab] Loot written to [cloudfox-output/aws/cflab/loot/instance-userdata.txt]
+[env-vars][cflab] Enumerating environment variables in all regions for account 049881439828.
+[env-vars][cflab] Supported Services: App Runner, Elastic Container Service, Lambda, Lightsail Containers, Sagemaker
+[env-vars] Status: 82/82 tasks complete (10 errors -- For details check /Users/sethart/.cloudfox/cloudfox-error.log)
+[env-vars] Output written to [cloudfox-output/aws/cflab/table/env-vars.txt]
+[env-vars] Output written to [cloudfox-output/aws/cflab/csv/env-vars.csv]
+[env-vars][cflab] 3 environment variables found.
+[cloudformation][cflab] Enumerating cloudformation stacks for account 049881439828.
+[cloudformation] Status: 17/17 regions complete (0 errors -- For details check /Users/sethart/.cloudfox/cloudfox-error.log)
+[cloudformation] Output written to [cloudfox-output/aws/cflab/table/cloudformation.txt]
+[cloudformation] Output written to [cloudfox-output/aws/cflab/csv/cloudformation.csv]
+[cloudformation][cflab] Loot written to [cloudfox-output/aws/cflab/loot/cloudformation-data.txt]
+[cloudformation][cflab] 2 cloudformation stacks found.
 [🦊 cloudfox 🦊 ] Arming you with the data you'll need for privesc quests.
-[buckets] Enumerating buckets for account 049881439828.
-[buckets] Status: 1/1 tasks complete (0 errors -- For details check /Users/sethart/.cloudfox/cloudfox-error.log)
-[buckets] Output written to [cloudfox-output/aws/cf-prod/table/buckets.txt]
-[buckets] Loot written to [cloudfox-output/aws/cf-prod/loot/bucket-commands.txt]
-[buckets] 3 buckets found.
-[ecr] Enumerating container repositories for account 049881439828.
-[ecr] Status: 21/21 regions complete (4 errors -- For details check /Users/sethart/.cloudfox/cloudfox-error.log)
-[ecr] No repositories found, skipping the creation of an output file.
-[secrets] Enumerating secrets for account 049881439828.
-[secrets] Supported Services: SecretsManager, SSM Parameters
-[secrets] Status: 21/21 regions complete (8 errors -- For details check /Users/sethart/.cloudfox/cloudfox-error.log)
-[secrets] Output written to [cloudfox-output/aws/cf-prod/table/secrets.txt]
-[secrets] 7 secrets found.
+[buckets][cflab] Enumerating buckets for account 049881439828.
+[buckets] Status: 2/2 tasks complete (0 errors -- For details check /Users/sethart/.cloudfox/cloudfox-error.log)
+[buckets] Output written to [cloudfox-output/aws/cflab/table/buckets.txt]
+[buckets] Output written to [cloudfox-output/aws/cflab/csv/buckets.csv]
+[buckets][cflab] Loot written to [cloudfox-output/aws/cflab/loot/bucket-commands.txt]
+[buckets][cflab] 9 buckets found.
+[ecr][cflab] Enumerating container repositories for account 049881439828.
+[ecr] Status: 17/17 regions complete (0 errors -- For details check /Users/sethart/.cloudfox/cloudfox-error.log)
+[ecr] Output written to [cloudfox-output/aws/cflab/table/ecr.txt]
+[ecr] Output written to [cloudfox-output/aws/cflab/csv/ecr.csv]
+[ecr][cflab] Loot written to [cloudfox-output/aws/cflab/loot/ecr-pull-commands.txt]
+[ecr][cflab] 1 repositories found.
+[secrets][cflab] Enumerating secrets for account 049881439828.
+[secrets][cflab] Supported Services: SecretsManager, SSM Parameters
+[secrets] Status: 34/34 tasks complete (0 errors -- For details check /Users/sethart/.cloudfox/cloudfox-error.log)
+[secrets] Output written to [cloudfox-output/aws/cflab/table/secrets.txt]
+[secrets] Output written to [cloudfox-output/aws/cflab/csv/secrets.csv]
+[secrets][cflab] Loot written to [cloudfox-output/aws/cflab/loot/pull-secrets-commands.txt]
+[secrets][cflab] 7 secrets found.
+[ram][cflab] Enumerating shared resources for account 049881439828.
+[ram] Status: 17/17 regions complete (0 errors -- For details check /Users/sethart/.cloudfox/cloudfox-error.log)
+[ram] Output written to [cloudfox-output/aws/cflab/table/ram.txt]
+[ram] Output written to [cloudfox-output/aws/cflab/csv/ram.csv]
+[ram][cflab] 2 resources found.
 [🦊 cloudfox 🦊 ] IAM is complicated. Complicated usually means misconfigurations. You'll want to pay attention here.
-[principals] Enumerating IAM Users and Roles for account 049881439828.
-[principals] Output written to [cloudfox-output/aws/cf-prod/table/principals.txt]
-[principals] 36 IAM principals found.
-[permissions] Enumerating IAM permissions for account 049881439828.
-[permissions] Output written to [cloudfox-output/aws/cf-prod/table/permissions.txt]
-[permissions] 3058 unique permissions identified.
-[access-keys] Mapping user access keys for account: 049881439828.
-[access-keys] Only active access keys are shown.
-[access-keys] Output written to [cloudfox-output/aws/cf-prod/table/access-keys.txt]
-[access-keys] Loot written to [cloudfox-output/aws/cf-prod/loot/access-keys.txt]
-[access-keys] 5 access keys found.
-[role-trusts] Enumerating role trusts for account 049881439828.
-[role-trusts-principals] Output written to [cloudfox-output/aws/cf-prod/table/role-trusts-principals.txt]
-[role-trusts-principals] 9 role trusts found.
-[role-trusts-services] Output written to [cloudfox-output/aws/cf-prod/table/role-trusts-services.txt]
-[role-trusts-services] 19 role trusts found.
-[iam-simulator] Running multiple iam-simulator queries for account 049881439828. (This command can be pretty slow, FYI)
+[principals][cflab] Enumerating IAM Users and Roles for account 049881439828.
+[principals] Output written to [cloudfox-output/aws/cflab/table/principals.txt]
+[principals] Output written to [cloudfox-output/aws/cflab/csv/principals.csv]
+[principals][cflab] 35 IAM principals found.
+[permissions][cflab] Enumerating IAM permissions for account 049881439828.
+[permissions] Output written to [cloudfox-output/aws/cflab/table/permissions.txt]
+[permissions] Output written to [cloudfox-output/aws/cflab/csv/permissions.csv]
+[permissions][cflab] 3889 unique permissions identified.
+[access-keys][cflab] Mapping user access keys for account: 049881439828.
+[access-keys][cflab] Only active access keys are shown.
+[access-keys] Output written to [cloudfox-output/aws/cflab/table/access-keys.txt]
+[access-keys] Output written to [cloudfox-output/aws/cflab/csv/access-keys.csv]
+[access-keys][cflab] Loot written to [cloudfox-output/aws/cflab/loot/access-keys.txt]
+[access-keys][cflab] 5 access keys found.
+[role-trusts][cflab] Enumerating role trusts for account 049881439828.
+[role-trusts][cflab] Looking for pmapper data for this account and building a PrivEsc graph in golang if it exists.
+[role-trusts][cflab] Found pmapper data for this account. Using it for role analysis
+[role-trusts] Output written to [cloudfox-output/aws/cflab/table/role-trusts-principals.txt]
+[role-trusts] Output written to [cloudfox-output/aws/cflab/csv/role-trusts-principals.csv]
+[role-trusts][cflab] 9 role trusts found.
+[role-trusts] Output written to [cloudfox-output/aws/cflab/table/role-trusts-services.txt]
+[role-trusts] Output written to [cloudfox-output/aws/cflab/csv/role-trusts-services.csv]
+[role-trusts][cflab] 18 role trusts found.
+[role-trusts] Output written to [cloudfox-output/aws/cflab/table/role-trusts-federated.txt]
+[role-trusts] Output written to [cloudfox-output/aws/cflab/csv/role-trusts-federated.csv]
+[role-trusts][cflab] 3 role trusts found.
+[pmapper][cflab] Looking for pmapper data for this account and building a PrivEsc graph in golang if it exists.
+[pmapper][cflab] Parsing pmapper data for account 049881439828.
+[pmapper] Output written to [cloudfox-output/aws/cflab/table/pmapper.txt]
+[pmapper] Output written to [cloudfox-output/aws/cflab/csv/pmapper.csv]
+[pmapper][cflab] 11 principals who are admin or have a path to admin identified.
+[iam-simulator][cflab] Running multiple iam-simulator queries for account 049881439828. (This command can be pretty slow, FYI)
 [iam-simulator] Status: 2/2 tasks complete (0 errors -- For details check /Users/sethart/.cloudfox/cloudfox-error.log)
-[iam-simulator] Output written to [cloudfox-output/aws/cf-prod/table/iam-simulator.txt]
-[iam-simulator] We suggest running the pmapper commands in the loot file to get the same information but taking privesc paths into account.
-[iam-simulator] Loot written to [cloudfox-output/aws/cf-prod/loot/iam-simulator-pmapper-commands.txt]
+[iam-simulator] Output written to [cloudfox-output/aws/cflab/table/iam-simulator.txt]
+[iam-simulator] Output written to [cloudfox-output/aws/cflab/csv/iam-simulator.csv]
+[iam-simulator][cflab] We suggest running the pmapper commands in the loot file to get the same information but taking privesc paths into account.
+[iam-simulator][cflab] Loot written to [cloudfox-output/aws/cflab/loot/iam-simulator-pmapper-commands.txt]
 [🦊 cloudfox 🦊 ] That's it! Check your output files for situational awareness and check your loot files for next steps.
-[🦊 cloudfox 🦊 ] FYI, we skipped the outbound-assumed-roles command in all-checks (really long run time). Make sure to try it out manually.
+[🦊 cloudfox 🦊 ] FYI, we skipped the outbound-assumed-roles module in all-checks (really long run time). Make sure to try it out manually.
 ```
 
 ## access-keys
@@ -620,7 +701,7 @@ Lists the lambda functions in the account, including which one's have admin role
 ```
 
 
-## Outbound Assumed Roles
+## outbound-assumed-roles
 List the roles that have been assumed by principals in this account. This is an excellent way to find outbound attack paths that lead into other accounts.
 
 **Example:**
