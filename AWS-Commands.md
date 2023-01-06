@@ -217,31 +217,108 @@ List the most recently pushed image from all repositories. Use the loot file to 
 **Example:**
 ```
 ❯ cloudfox aws --profile cf-exec -v2 ecr
-[🦊 cloudfox v1.6.0 🦊 ] AWS Caller Identity: arn:aws:sts::049881439828:assumed-role/CloudFox-exec-role/aws-go-sdk-1661127735075605000
-[ecr] Enumerating container repositories for account 049881439828.
-[ecr] Status: 21/21 regions complete (4 errors -- For details check /Users/sethart/.cloudfox/cloudfox-error.log)
-
-Service  Region     Name    URI                                                       PushedAt             ImageTags ImageSize  
--------- ---------  -----  ---------------------------------------------------------- -------------------- --------- ------------
- ECR     us-west-2  acme1  049881439828.dkr.ecr.us-west-2.amazonaws.com/acme1:latest   2022-03-11 02:06:21 latest    329778373  
- ECR     us-west-2  acme2  049881439828.dkr.ecr.us-west-2.amazonaws.com/acme2:latest   2021-06-11 20:09:25 latest    497924937  
- ECR     us-west-2  acme3  049881439828.dkr.ecr.us-west-2.amazonaws.com/acme3:latest   2022-03-28 18:18:56 latest    783034852  
- ECR     us-west-2  acme4  049881439828.dkr.ecr.us-west-2.amazonaws.com/acme4:latest   2022-03-05 17:56:09 latest    709832115  
-
-[ecr] Output written to [cloudfox-output/aws/cf-exec/table/ecr.txt]
-[ecr] Loot written to [cloudfox-output/aws/cf-exec/loot/ECR-pull-commands.txt]
+[🦊 cloudfox v1.9.0 🦊 ] AWS Caller Identity: arn:aws:iam::049881439828:user/terraform-user
+[ecr][cflab] Enumerating container repositories for account 049881439828.
+[ecr] Status: 17/17 regions complete (0 errors -- For details check /Users/sethart/.cloudfox/cloudfox-error.log)
+╭─────────┬───────────┬───────────────┬───────────────────────────────────────────────────────────────────┬─────────────────────┬───────────┬───────────╮
+│ Service │  Region   │     Name      │                                URI                                │      PushedAt       │ ImageTags │ ImageSize │
+├─────────┼───────────┼───────────────┼───────────────────────────────────────────────────────────────────┼─────────────────────┼───────────┼───────────┤
+│ ECR     │ us-west-2 │ cloudfox-repo │ 049881439828.dkr.ecr.us-west-2.amazonaws.com/cloudfox-repo:latest │ 2022-09-12 17:51:57 │ latest    │ 718945268 │
+╰─────────┴───────────┴───────────────┴───────────────────────────────────────────────────────────────────┴─────────────────────┴───────────┴───────────╯
+[ecr] Output written to [cloudfox-output/aws/cflab/table/ecr.txt]
+[ecr] Output written to [cloudfox-output/aws/cflab/csv/ecr.csv]
+[ecr][cflab] Loot written to [cloudfox-output/aws/cflab/loot/ecr-pull-commands.txt]
+[ecr][cflab] 1 repositories found.
 ```
-## Endpoints
+
+## ecs-tasks
+List all ecs tasks. This returns a list of ecs tasks and associated cluster, task definition, container instance, launch type, and associated IAM principal.
+<br>This command was contributed by: [Dominic Breuker](https://github.com/DominicBreuker)
+
+
+**Example:**
+```
+❯ cloudfox aws -p cflab ecs-tasks -v2
+[🦊 cloudfox v1.9.0 🦊 ] AWS Caller Identity: arn:aws:iam::049881439828:user/terraform-user
+[ecs-tasks][cflab] Enumerating ECS tasks in all regions for account 049881439828
+[ecs-tasks][cflab] Attempting to build a PrivEsc graph in memory using local pmapper data if it exists on the filesystem.
+[ecs-tasks][cflab] Found pmapper data for this account. Using it for role analysis.
+[ecs-tasks] Status: 17/17 tasks complete (0 errors -- For details check /Users/sethart/.cloudfox/cloudfox-error.log)
+╭──────────────────┬────────────────┬────────────┬──────────────────────────────────┬──────────────┬─────────────┬────────────────────────────────────────┬──────────────┬────────────────────╮
+│     Cluster      │ TaskDefinition │ LaunchType │                ID                │ External IP  │ Internal IP │                RoleArn                 │ IsAdminRole? │ CanPrivEscToAdmin? │
+├──────────────────┼────────────────┼────────────┼──────────────────────────────────┼──────────────┼─────────────┼────────────────────────────────────────┼──────────────┼────────────────────┤
+│ cloudfox-cluster │ webapp:13      │ FARGATE    │ 44050e9c230a408593b9e7709be01ddf │ 35.92.101.69 │ 10.0.1.113  │ arn:aws:iam::049881439828:role/rapinoe │ No           │ No                 │
+╰──────────────────┴────────────────┴────────────┴──────────────────────────────────┴──────────────┴─────────────┴────────────────────────────────────────┴──────────────┴────────────────────╯
+[ecs-tasks] Output written to [cloudfox-output/aws/cflab/table/ecs-tasks.txt]
+[ecs-tasks] Output written to [cloudfox-output/aws/cflab/csv/ecs-tasks.csv]
+[ecs-tasks][cflab] Loot written to [cloudfox-output/aws/cflab/loot/ecs-tasks-PrivateIPs.txt]
+[ecs-tasks][cflab] Loot written to [cloudfox-output/aws/cflab/loot/ecs-tasks-PublicIPs.txt]
+[ecs-tasks][cflab] 1 ECS tasks found.
+```
+
+## eks
+List all EKS clusters, see if they expose their endpoint publicly, and check the associated IAM roles attached to reach cluster or node group. Generates a loot file with the `aws eks udpate-kubeconfig` command needed to connect to each cluster. 
+
+**Example:**
+```
+❯ cloudfox aws -p cflab eks -v2
+[🦊 cloudfox v1.9.0 🦊 ] AWS Caller Identity: arn:aws:iam::049881439828:user/terraform-user
+[eks][cflab] Enumerating EKS clusters for account 049881439828.
+[eks][cflab] Attempting to build a PrivEsc graph in memory using local pmapper data if it exists on the filesystem.
+[eks][cflab] Found pmapper data for this account. Using it for role analysis.
+[eks] Status: 17/17 regions complete (0 errors -- For details check /Users/sethart/.cloudfox/cloudfox-error.log)
+╭─────────┬───────────┬──────────┬────────┬───────────────┬─────────────────────────────────────────┬──────────────┬────────────────────╮
+│ Service │  Region   │ Name     │ Public │ NodeGroup     │                 Role                    │ IsAdminRole? │ CanPrivEscToAdmin? │
+├─────────┼───────────┼──────────┼────────┼───────────────┼─────────────────────────────────────────┼──────────────┼────────────────────┤
+│ EKS     │ us-east-1 │ test-eks │ true   │ nodegroup1    │ arn:aws:iam::049881439828:role/role1    │ No           │ No                 │
+│ EKS     │ us-east-1 │ test-eks │ true   │ nodegroup2    │ arn:aws:iam::049881439828:role/role2    │ No           │ No                 │
+╰─────────┴───────────┴──────────┴────────┴───────────────┴─────────────────────────────────────────┴──────────────┴────────────────────╯
+[eks] Output written to [cloudfox-output/aws/cflab/table/eks.txt]
+[eks] Output written to [cloudfox-output/aws/cflab/csv/eks.csv]
+[eks][cflab] Loot written to [cloudfox-output/aws/cflab/loot/eks-kubeconfig-commands.txt]
+[eks][cflab] 1 clusters with a total of 2 node groups found.
+```
+
+## elastic-network-interfaces (or eni)
+List all elastic network interfaces, including eni ID, type, external IP, private IP, VPCID, attached instance and a description.
+<br> This command was contributed by: [Dominic Breuker](https://github.com/DominicBreuker)
+
+**Example:**
+```
+❯ cloudfox aws -p cflab eni -v2
+[🦊 cloudfox v1.9.0 🦊 ] AWS Caller Identity: arn:aws:iam::049881439828:user/terraform-user
+[elastic-network-interfaces][cflab] Enumerating elastic network interfaces in all regions for account 049881439828
+[elastic-network-interfaces] Status: 17/17 tasks complete (0 errors -- For details check /Users/sethart/.cloudfox/cloudfox-error.log)
+╭───────────────────────┬───────────┬────────────────┬──────────────┬───────────────────────┬─────────────────────┬────────────────────────────────────────────────────────────────────────────────────╮
+│          ID           │   Type    │  External IP   │ Internal IP  │        VPC ID         │  Attached Instance  │                                    Description                                     │
+├───────────────────────┼───────────┼────────────────┼──────────────┼───────────────────────┼─────────────────────┼────────────────────────────────────────────────────────────────────────────────────┤
+│ eni-0d53e3af1ccb2ff78 │ interface │ 34.221.102.135 │ 10.0.1.198   │ vpc-0a5b555f19236f968 │ i-09c4720abd8089326 │                                                                                    │
+│ eni-00ba66c87a55bb1a0 │ interface │ NoExternalIP   │ 10.0.1.160   │ vpc-0a5b555f19236f968 │                     │ EFS mount target for fs-056221b8056f6cb13 (fsmt-0e32c91201616cd48)                 │
+│ eni-0c9cedc3ea703c03f │ interface │ 52.12.121.187  │ 10.0.1.106   │ vpc-0a5b555f19236f968 │ i-08c087a559323aff9 │                                                                                    │
+│ eni-0b315774508ae9615 │ interface │ 54.187.4.219   │ 10.0.1.111   │ vpc-0a5b555f19236f968 │ i-08ec238f610e9c915 │                                                                                    │
+│ eni-0b409f9e9de0325d0 │ interface │ 52.26.221.228  │ 10.0.1.63    │ vpc-0a5b555f19236f968 │ i-06ba5dcc0b5de0257 │                                                                                    │
+│ eni-0ae4d60fd191fee82 │ interface │ 52.41.51.204   │ 10.0.1.205   │ vpc-0a5b555f19236f968 │                     │ arn:aws:ecs:us-west-2:049881439828:attachment/15b7c6be-e4c5-4a40-9da2-226fd2f7fab2 │
+│ eni-0da7f0c3498e8688d │ interface │ 34.214.146.170 │ 172.31.29.24 │ vpc-0c924df8a157859e0 │ i-02ec97d835d8738dc │                                                                                    │
+╰───────────────────────┴───────────┴────────────────┴──────────────┴───────────────────────┴─────────────────────┴────────────────────────────────────────────────────────────────────────────────────╯
+[elastic-network-interfaces] Output written to [cloudfox-output/aws/cflab/table/elastic-network-interfaces.txt]
+[elastic-network-interfaces] Output written to [cloudfox-output/aws/cflab/csv/elastic-network-interfaces.csv]
+[elastic-network-interfaces][cflab] Loot written to [cloudfox-output/aws/cflab/loot/elastic-network-interfaces-PrivateIPs.txt]
+[elastic-network-interfaces][cflab] Loot written to [cloudfox-output/aws/cflab/loot/elastic-network-interfaces-PublicIPs.txt]
+[elastic-network-interfaces][cflab] 7 elastic network interfaces found.
+```
+
+
+## endpoints
 This command enumerates endpoints from various services. Look for public endpoints, endpoints that don't require authentication, etc.
 
 **Example:**
 ```
 ❯ cloudfox aws --profile cf-exec -v2 endpoints
-[🦊 cloudfox v1.6.0 🦊 ] AWS Caller Identity: arn:aws:sts::049881439828:assumed-role/CloudFox-exec-role/aws-go-sdk-1662942746942796000
-[endpoints] Enumerating endpoints for account 049881439828.
-[endpoints] Supported Services: App Runner, APIGateway, ApiGatewayV2, Cloudfront, EKS, ELB, ELBv2, Grafana,
-[endpoints] 			Lambda, MQ, OpenSearch, Redshift, RDS
-[endpoints] Status: 274/274 tasks complete (67 errors -- For details check /Users/sethart/.cloudfox/cloudfox-error.log)
+[🦊 cloudfox v1.9.0 🦊 ] AWS Caller Identity: arn:aws:iam::049881439828:user/terraform-user
+[endpoints][cflab] Enumerating endpoints for account 049881439828.
+[endpoints][cflab] Supported Services: App Runner, APIGateway, ApiGatewayV2, Cloudfront, EKS, ELB, ELBv2, Grafana,
+[endpoints][cflab] 			Lambda, MQ, OpenSearch, Redshift, RDS
+[endpoints] Status: 212/212 tasks complete (9 errors -- For details check /Users/sethart/.cloudfox/cloudfox-error.log)
 ╭────────────┬───────────┬──────────────┬───────────────────────────────────────────────────────────────────────┬──────┬──────────┬────────╮
 │  Service   │  Region   │     Name     │                               Endpoint                                │ Port │ Protocol │ Public │
 ├────────────┼───────────┼──────────────┼───────────────────────────────────────────────────────────────────────┼──────┼──────────┼────────┤
@@ -426,19 +503,21 @@ This command enumerates the following information for EC2 Instances in all regio
 
 **Example 1: Enumerate general information about EC2 instances, including which instances have admin permissions attached**  
 ```
-❯ cloudfox aws --profile cflab -v2 instances
-[🦊 cloudfox v1.8.0 🦊 ] AWS Caller Identity: arn:aws:iam::049881439828:user/seth
+❯ cloudfox aws -p cflab instances -v2
+[🦊 cloudfox v1.9.0 🦊 ] AWS Caller Identity: arn:aws:iam::049881439828:user/terraform-user
 [instances][cflab] Enumerating EC2 instances in all regions for account 049881439828
-[instances] Status: 21/21 tasks complete (4 errors -- For details check /Users/sethart/.cloudfox/cloudfox-error.log)
-╭───────────┬─────────────────────┬────────────┬─────────┬────────────────┬──────────────┬──────────────────────────────────────────────────────┬──────────────╮
-│   Name    │         ID          │    Zone    │  State  │  External IP   │ Internal IP  │                         Role                         │ isAdminRole? │
-├───────────┼─────────────────────┼────────────┼─────────┼────────────────┼──────────────┼──────────────────────────────────────────────────────┼──────────────┤
-│           │ i-02ec97d835d8738dc │ us-west-2b │ running │ 34.214.146.170 │ 172.31.29.24 │ arn:aws:iam::049881439828:role/imdvs2-challenge-role │ No           │
-│ instance3 │ i-04c196d2c2b728237 │ us-west-2a │ running │ 54.190.140.212 │ 10.0.1.111   │ arn:aws:iam::049881439828:role/press                 │ YES          │
-│ instance1 │ i-0c66b7ed466575d94 │ us-west-2a │ running │ 52.10.249.93   │ 10.0.1.213   │                                                      │              │
-│ instance2 │ i-09c42b2bdd70bbfc7 │ us-west-2a │ running │ 34.219.250.89  │ 10.0.1.86    │                                                      │              │
-│ instance4 │ i-0bed893902510a29e │ us-west-2a │ running │ 34.208.148.120 │ 10.0.1.186   │                                                      │              │
-╰───────────┴─────────────────────┴────────────┴─────────┴────────────────┴──────────────┴──────────────────────────────────────────────────────┴──────────────╯
+[instances][cflab] Attempting to build a PrivEsc graph in memory using local pmapper data if it exists on the filesystem.
+[instances][cflab] Found pmapper data for this account. Using it for role analysis.
+[instances] Status: 17/17 tasks complete (0 errors -- For details check /Users/sethart/.cloudfox/cloudfox-error.log)
+╭───────────┬─────────────────────┬────────────┬─────────┬────────────────┬──────────────┬──────────────────────────────────────────────────────┬──────────────┬────────────────────╮
+│   Name    │         ID          │    Zone    │  State  │  External IP   │ Internal IP  │                         Role                         │ IsAdminRole? │ CanPrivEscToAdmin? │
+├───────────┼─────────────────────┼────────────┼─────────┼────────────────┼──────────────┼──────────────────────────────────────────────────────┼──────────────┼────────────────────┤
+│           │ i-02ec97d835d8738dc │ us-west-2b │ running │ 34.214.146.170 │ 172.31.29.24 │ arn:aws:iam::049881439828:role/imdvs2-challenge-role │ No           │ No                 │
+│ instance1 │ i-06ba5dcc0b5de0257 │ us-west-2a │ running │ 52.26.221.228  │ 10.0.1.63    │                                                      │              │                    │
+│ instance2 │ i-09c4720abd8089326 │ us-west-2a │ running │ 34.221.102.135 │ 10.0.1.198   │                                                      │              │                    │
+│ instance3 │ i-08c087a559323aff9 │ us-west-2a │ running │ 52.12.121.187  │ 10.0.1.106   │ arn:aws:iam::049881439828:role/press                 │ YES          │ YES                │
+│ instance4 │ i-08ec238f610e9c915 │ us-west-2a │ running │ 54.187.4.219   │ 10.0.1.111   │                                                      │              │                    │
+╰───────────┴─────────────────────┴────────────┴─────────┴────────────────┴──────────────┴──────────────────────────────────────────────────────┴──────────────┴────────────────────╯
 [instances] Output written to [cloudfox-output/aws/cflab/table/instances.txt]
 [instances] Output written to [cloudfox-output/aws/cflab/csv/instances.csv]
 [instances][cflab] Loot written to [cloudfox-output/aws/cflab/loot/instances-ec2PrivateIPs.txt]
@@ -522,21 +601,22 @@ Lists the lambda functions in the account, including which one's have admin role
 
 **Example:**
 ```
-❯ cloudfox aws --profile cflab -v2 lambda
-[🦊 cloudfox v1.8.0 🦊 ] AWS Caller Identity: arn:aws:iam::049881439828:user/seth
+❯ cloudfox aws -p cflab lambda -v2
+[🦊 cloudfox v1.9.0 🦊 ] AWS Caller Identity: arn:aws:iam::049881439828:user/terraform-user
 [lambdas][cflab] Enumerating lambdas for account 049881439828.
-[lambdas] Status: 21/21 regions complete (4 errors -- For details check /Users/sethart/.cloudfox/cloudfox-error.log)
-╭─────────┬───────────┬──────────────┬─────────────────────────────────────────┬──────────────╮
-│ Service │  Region   │ Resource Arn │                  Role                   │ isAdminRole? │
-├─────────┼───────────┼──────────────┼─────────────────────────────────────────┼──────────────┤
-│ Lambda  │ us-west-2 │ lambda3      │ arn:aws:iam::049881439828:role/role3    │ No           │
-│ Lambda  │ us-west-2 │ lambda2      │ arn:aws:iam::049881439828:role/adams    │ YES          │
-│ Lambda  │ us-west-2 │ lambda1      │ arn:aws:iam::049881439828:role/aaronson │ No           │
-╰─────────┴───────────┴──────────────┴─────────────────────────────────────────┴──────────────╯
+[lambdas][cflab] Attempting to build a PrivEsc graph in memory using local pmapper data if it exists on the filesystem.
+[lambdas][cflab] Found pmapper data for this account. Using it for role analysis.
+[lambdas] Status: 17/17 regions complete (0 errors -- For details check /Users/sethart/.cloudfox/cloudfox-error.log)
+╭─────────┬───────────┬──────────────┬─────────────────────────────────────────┬──────────────┬────────────────────╮
+│ Service │  Region   │ Resource Arn │                  Role                   │ IsAdminRole? │ CanPrivEscToAdmin? │
+├─────────┼───────────┼──────────────┼─────────────────────────────────────────┼──────────────┼────────────────────┤
+│ Lambda  │ us-west-2 │ lambda2      │ arn:aws:iam::049881439828:role/adams    │ YES          │ YES                │
+│ Lambda  │ us-west-2 │ lambda1      │ arn:aws:iam::049881439828:role/aaronson │ No           │ No                 │
+╰─────────┴───────────┴──────────────┴─────────────────────────────────────────┴──────────────┴────────────────────╯
 [lambdas] Output written to [cloudfox-output/aws/cflab/table/lambdas.txt]
 [lambdas] Output written to [cloudfox-output/aws/cflab/csv/lambdas.csv]
 [lambdas][cflab] Loot written to [cloudfox-output/aws/cflab/loot/lambda-get-function-commands.txt]
-[lambdas][cflab] 3 lambdas found.
+[lambdas][cflab] 2 lambdas found.
 ```
 
 
@@ -602,6 +682,35 @@ Enumerates all of the IAM permissions available to a principal (resource-based p
 │ IAM     │ Role           │ test                                                   │ Inline      │ test_inline                              │ Allow  │ s3:ListAllMyBuckets                                                 │ *                                                                                   │
 │ IAM     │ User           │ terraform-user                                         │ Managed     │ AdministratorAccess                      │ Allow  │ *                                                                   │ *                                                                                   │
 ╰─────────┴────────────────┴────────────────────────────────────────────────────────┴─────────────┴──────────────────────────────────────────┴────────┴─────────────────────────────────────────────────────────────────────┴─────────────────────────────────────────────────────────────────────────────────────╯
+```
+
+## pmapper
+Looks for pmapper data stored on the local filesystem, [in the locations defined here](https://github.com/nccgroup/PMapper/wiki/Frequently-Asked-Questions#where-does-pmapper-store-its-data). If pmapper data has been found (you already ran `pmapper graph create`), then this command will use this data to build a graph in cloudfox memory let you know who can privesc to admin.  
+
+**Example:**
+```
+❯ cloudfox aws -p cflab pmapper -v2
+[🦊 cloudfox v1.9.0 🦊 ] AWS Caller Identity: arn:aws:iam::049881439828:user/terraform-user
+[pmapper][cflab] Looking for pmapper data for this account and building a PrivEsc graph in golang if it exists.
+[pmapper][cflab] Parsing pmapper data for account 049881439828.
+╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┬──────────┬────────────────────╮
+│                                                    Principal Arn                                                     │ IsAdmin? │ CanPrivEscToAdmin? │
+├──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┼──────────┼────────────────────┤
+│ arn:aws:iam::049881439828:user/pele                                                                                  │ No       │ YES                │
+│ arn:aws:iam::049881439828:user/terraform-user                                                                        │ YES      │ YES                │
+│ arn:aws:iam::049881439828:role/adams                                                                                 │ YES      │ YES                │
+│ arn:aws:iam::049881439828:role/aws-reserved/sso.amazonaws.com/AWSReservedSSO_AWSAdministratorAccess_e7f5699f2cb1edb0 │ YES      │ YES                │
+│ arn:aws:iam::049881439828:role/aws-service-role/sso.amazonaws.com/AWSServiceRoleForSSO                               │ No       │ YES                │
+│ arn:aws:iam::049881439828:role/dempsey                                                                               │ No       │ YES                │
+│ arn:aws:iam::049881439828:role/donovan                                                                               │ No       │ YES                │
+│ arn:aws:iam::049881439828:role/lavelle                                                                               │ No       │ YES                │
+│ arn:aws:iam::049881439828:role/not-admin                                                                             │ YES      │ YES                │
+│ arn:aws:iam::049881439828:role/OrganizationAccountAccessRole                                                         │ YES      │ YES                │
+│ arn:aws:iam::049881439828:role/press                                                                                 │ YES      │ YES                │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┴──────────┴────────────────────╯
+[pmapper] Output written to [cloudfox-output/aws/cflab/table/pmapper.txt]
+[pmapper] Output written to [cloudfox-output/aws/cflab/csv/pmapper.csv]
+[pmapper][cflab] 11 principals who are admin or have a path to admin identified.
 ```
 
 
@@ -674,56 +783,68 @@ List all resources in this account that are shared with other accounts, or resou
 ```
 
 ## role-trusts
-This command will search IAM role trust policies for trusts to a specific principal or an AWS account. This is particularly useful when assessing privilege escalation paths through assume role actions. In most cases, the assuming role will also need to have the "sts:AssumeRole" permission, however if the trusted principal is specifically named in the trust policy and belongs in the same account as the trusting role, the the trusted role does not need the "sts:AssumeRole" permission.  
+This command will give you three tables. One for roles that trust one or more principals. Another one for roles that trust an AWS service. And a third for roles that trust a federated identity. It is possible that one role shows up in multiple tables because one role can trust one or more of these entities. 
 
-**Example 1: map all prod account role trusts**  
+Use this data to search IAM role trust policies for trusts to a specific principal or an AWS account. This is particularly useful when assessing privilege escalation paths through assume role actions. In most cases, the assuming role will also need to have the "sts:AssumeRole" permission, however if the trusted principal is specifically named in the trust policy and belongs in the same account as the trusting role, the the trusted role does not need the "sts:AssumeRole" permission.  
+
+**Example:**  
 ```
-❯ cloudfox aws --profile cf-exec -v2 role-trusts
-[🦊 cloudfox v1.6.0 🦊 ] AWS Caller Identity: arn:aws:sts::049881439828:assumed-role/CloudFox-exec-role/aws-go-sdk-1662946457320857000
-[role-trusts] Enumerating role trusts for account 049881439828.
-╭──────────────────────────────────────────────────────────────┬───────────────────────────────────────────────┬────────────╮
-│                             Role                             │               Trusted Principal               │ ExternalID │
-├──────────────────────────────────────────────────────────────┼───────────────────────────────────────────────┼────────────┤
-│ arn:aws:iam::049881439828:role/test                          │ arn:aws:iam::049881439828:root                │            │
-│ arn:aws:iam::049881439828:role/morgan                        │ arn:aws:iam::049881439828:user/pele           │            │
-│ arn:aws:iam::049881439828:role/not-admin                     │ arn:aws:iam::049881439828:user/pele           │            │
-│ arn:aws:iam::049881439828:role/CloudFox-exec-role            │ arn:aws:iam::049881439828:user/terraform-user │            │
-│ arn:aws:iam::049881439828:role/dempsey                       │ arn:aws:iam::049881439828:user/terraform-user │            │
-│ arn:aws:iam::049881439828:role/donovan                       │ arn:aws:iam::049881439828:user/terraform-user │            │
-│ arn:aws:iam::049881439828:role/mckennie                      │ arn:aws:iam::049881439828:user/terraform-user │            │
-│ arn:aws:iam::049881439828:role/pulisic                       │ arn:aws:iam::049881439828:user/terraform-user │            │
-│ arn:aws:iam::049881439828:role/OrganizationAccountAccessRole │ arn:aws:iam::289507344597:root                │            │
-╰──────────────────────────────────────────────────────────────┴───────────────────────────────────────────────┴────────────╯
-[role-trusts] Output written to [cloudfox-output/aws/cf-exec/table/role-trusts-principals.txt]
-[role-trusts] Output written to [cloudfox-output/aws/cf-exec/csv/role-trusts-principals.csv]
-[role-trusts] 9 role trusts found.
-╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┬────────────────────────────────────┬────────────╮
-│                                                           Role                                                           │          Trusted Service           │ ExternalID │
-├──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┼────────────────────────────────────┼────────────┤
-│ arn:aws:iam::049881439828:role/aws-service-role/access-analyzer.amazonaws.com/AWSServiceRoleForAccessAnalyzer            │ access-analyzer.amazonaws.com      │            │
-│ arn:aws:iam::049881439828:role/aws-service-role/apprunner.amazonaws.com/AWSServiceRoleForAppRunner                       │ apprunner.amazonaws.com            │            │
-│ arn:aws:iam::049881439828:role/lloyd                                                                                     │ cloudformation.amazonaws.com       │            │
-│ arn:aws:iam::049881439828:role/press                                                                                     │ ec2.amazonaws.com                  │            │
-│ arn:aws:iam::049881439828:role/rapinoe                                                                                   │ ecs-tasks.amazonaws.com            │            │
-│ arn:aws:iam::049881439828:role/aws-service-role/ecs.amazonaws.com/AWSServiceRoleForECS                                   │ ecs.amazonaws.com                  │            │
-│ arn:aws:iam::049881439828:role/aws-service-role/elasticache.amazonaws.com/AWSServiceRoleForElastiCache                   │ elasticache.amazonaws.com          │            │
-│ arn:aws:iam::049881439828:role/aws-service-role/elasticfilesystem.amazonaws.com/AWSServiceRoleForAmazonElasticFileSystem │ elasticfilesystem.amazonaws.com    │            │
-│ arn:aws:iam::049881439828:role/aws-service-role/elasticloadbalancing.amazonaws.com/AWSServiceRoleForElasticLoadBalancing │ elasticloadbalancing.amazonaws.com │            │
-│ arn:aws:iam::049881439828:role/lavelle                                                                                   │ lambda.amazonaws.com               │            │
-│ arn:aws:iam::049881439828:role/adams                                                                                     │ lambda.amazonaws.com               │            │
-│ arn:aws:iam::049881439828:role/aaronson                                                                                  │ lambda.amazonaws.com               │            │
-│ arn:aws:iam::049881439828:role/aws-service-role/organizations.amazonaws.com/AWSServiceRoleForOrganizations               │ organizations.amazonaws.com        │            │
-│ arn:aws:iam::049881439828:role/aws-service-role/rds.amazonaws.com/AWSServiceRoleForRDS                                   │ rds.amazonaws.com                  │            │
-│ arn:aws:iam::049881439828:role/aws-service-role/sso.amazonaws.com/AWSServiceRoleForSSO                                   │ sso.amazonaws.com                  │            │
-│ arn:aws:iam::049881439828:role/aws-service-role/support.amazonaws.com/AWSServiceRoleForSupport                           │ support.amazonaws.com              │            │
-│ arn:aws:iam::049881439828:role/aws-service-role/trustedadvisor.amazonaws.com/AWSServiceRoleForTrustedAdvisor             │ trustedadvisor.amazonaws.com       │            │
-╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┴────────────────────────────────────┴────────────╯
-[role-trusts] Output written to [cloudfox-output/aws/cf-exec/table/role-trusts-services.txt]
-[role-trusts] Output written to [cloudfox-output/aws/cf-exec/csv/role-trusts-services.csv]
-[role-trusts] 17 role trusts found.
+❯ cloudfox aws -p cflab role-trusts -v2
+[🦊 cloudfox v1.9.0 🦊 ] AWS Caller Identity: arn:aws:iam::049881439828:user/terraform-user
+[role-trusts][cflab] Enumerating role trusts for account 049881439828.
+[role-trusts][cflab] Looking for pmapper data for this account and building a PrivEsc graph in golang if it exists.
+[role-trusts][cflab] Found pmapper data for this account. Using it for role analysis
+╭──────────────────────────────────────────────────────────────┬─────────────────────────────────────────────────────────────────────────────────────┬────────────┬──────────┬────────────────────╮
+│                             Role                             │                                  Trusted Principal                                  │ ExternalID │ IsAdmin? │ CanPrivEscToAdmin? │
+├──────────────────────────────────────────────────────────────┼─────────────────────────────────────────────────────────────────────────────────────┼────────────┼──────────┼────────────────────┤
+│ arn:aws:iam::049881439828:role/morgan                        │ arn:aws:iam::049881439828:user/pele                                                 │            │ No       │ No                 │
+│ arn:aws:iam::049881439828:role/not-admin                     │ arn:aws:iam::049881439828:user/pele                                                 │            │ YES      │ YES                │
+│ arn:aws:iam::049881439828:role/CloudFox-exec-role            │ arn:aws:iam::049881439828:user/security                                             │            │ No       │ No                 │
+│ arn:aws:iam::049881439828:role/dempsey                       │ arn:aws:iam::049881439828:user/terraform-user                                       │            │ No       │ YES                │
+│ arn:aws:iam::049881439828:role/donovan                       │ arn:aws:iam::049881439828:user/terraform-user                                       │            │ No       │ YES                │
+│ arn:aws:iam::049881439828:role/mckennie                      │ arn:aws:iam::049881439828:user/terraform-user                                       │            │ No       │ No                 │
+│ arn:aws:iam::049881439828:role/pulisic                       │ arn:aws:iam::049881439828:user/terraform-user                                       │            │ No       │ No                 │
+│ arn:aws:iam::049881439828:role/OrganizationAccountAccessRole │ arn:aws:iam::289507344597:root                                                      │            │ YES      │ YES                │
+│ arn:aws:iam::049881439828:role/test                          │ arn:aws:sts::049881439828:assumed-role/AWSReservedSSO_interns_9b819cbe299f5da5/seth │            │ No       │ No                 │
+╰──────────────────────────────────────────────────────────────┴─────────────────────────────────────────────────────────────────────────────────────┴────────────┴──────────┴────────────────────╯
+[role-trusts] Output written to [cloudfox-output/aws/cflab/table/role-trusts-principals.txt]
+[role-trusts] Output written to [cloudfox-output/aws/cflab/csv/role-trusts-principals.csv]
+[role-trusts][cflab] 9 role trusts found.
+╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┬────────────────────────────────────┬────────────┬──────────┬────────────────────╮
+│                                                           Role                                                           │          Trusted Service           │ ExternalID │ IsAdmin? │ CanPrivEscToAdmin? │
+├──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┼────────────────────────────────────┼────────────┼──────────┼────────────────────┤
+│ arn:aws:iam::049881439828:role/aws-service-role/access-analyzer.amazonaws.com/AWSServiceRoleForAccessAnalyzer            │ access-analyzer.amazonaws.com      │            │ No       │ No                 │
+│ arn:aws:iam::049881439828:role/aws-service-role/apprunner.amazonaws.com/AWSServiceRoleForAppRunner                       │ apprunner.amazonaws.com            │            │ No       │ No                 │
+│ arn:aws:iam::049881439828:role/lloyd                                                                                     │ cloudformation.amazonaws.com       │            │ No       │ No                 │
+│ arn:aws:iam::049881439828:role/press                                                                                     │ ec2.amazonaws.com                  │            │ YES      │ YES                │
+│ arn:aws:iam::049881439828:role/imdvs2-challenge-role                                                                     │ ec2.amazonaws.com                  │            │ No       │ No                 │
+│ arn:aws:iam::049881439828:role/rapinoe                                                                                   │ ecs-tasks.amazonaws.com            │            │ No       │ No                 │
+│ arn:aws:iam::049881439828:role/aws-service-role/ecs.amazonaws.com/AWSServiceRoleForECS                                   │ ecs.amazonaws.com                  │            │ No       │ No                 │
+│ arn:aws:iam::049881439828:role/aws-service-role/elasticache.amazonaws.com/AWSServiceRoleForElastiCache                   │ elasticache.amazonaws.com          │            │ No       │ No                 │
+│ arn:aws:iam::049881439828:role/aws-service-role/elasticfilesystem.amazonaws.com/AWSServiceRoleForAmazonElasticFileSystem │ elasticfilesystem.amazonaws.com    │            │ No       │ No                 │
+│ arn:aws:iam::049881439828:role/aws-service-role/elasticloadbalancing.amazonaws.com/AWSServiceRoleForElasticLoadBalancing │ elasticloadbalancing.amazonaws.com │            │ No       │ No                 │
+│ arn:aws:iam::049881439828:role/aaronson                                                                                  │ lambda.amazonaws.com               │            │ No       │ No                 │
+│ arn:aws:iam::049881439828:role/adams                                                                                     │ lambda.amazonaws.com               │            │ YES      │ YES                │
+│ arn:aws:iam::049881439828:role/lavelle                                                                                   │ lambda.amazonaws.com               │            │ No       │ YES                │
+│ arn:aws:iam::049881439828:role/aws-service-role/organizations.amazonaws.com/AWSServiceRoleForOrganizations               │ organizations.amazonaws.com        │            │ No       │ No                 │
+│ arn:aws:iam::049881439828:role/aws-service-role/rds.amazonaws.com/AWSServiceRoleForRDS                                   │ rds.amazonaws.com                  │            │ No       │ No                 │
+│ arn:aws:iam::049881439828:role/aws-service-role/sso.amazonaws.com/AWSServiceRoleForSSO                                   │ sso.amazonaws.com                  │            │ No       │ YES                │
+│ arn:aws:iam::049881439828:role/aws-service-role/support.amazonaws.com/AWSServiceRoleForSupport                           │ support.amazonaws.com              │            │ No       │ No                 │
+│ arn:aws:iam::049881439828:role/aws-service-role/trustedadvisor.amazonaws.com/AWSServiceRoleForTrustedAdvisor             │ trustedadvisor.amazonaws.com       │            │ No       │ No                 │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┴────────────────────────────────────┴────────────┴──────────┴────────────────────╯
+[role-trusts] Output written to [cloudfox-output/aws/cflab/table/role-trusts-services.txt]
+[role-trusts] Output written to [cloudfox-output/aws/cflab/csv/role-trusts-services.csv]
+[role-trusts][cflab] 18 role trusts found.
+╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┬─────────────────────────────────────────────────────────────────────────────────────────┬─────────────────┬──────────┬────────────────────╮
+│                                                         Role                                                         │                                    Trusted Provider                                     │ Trusted Subject │ IsAdmin? │ CanPrivEscToAdmin? │
+├──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┼─────────────────────────────────────────────────────────────────────────────────────────┼─────────────────┼──────────┼────────────────────┤
+│ arn:aws:iam::049881439828:role/aws-reserved/sso.amazonaws.com/AWSReservedSSO_AWSAdministratorAccess_e7f5699f2cb1edb0 │ AWS SSO (arn:aws:iam::049881439828:saml-provider/AWSSSO_6cc8120b9b76e4be_DO_NOT_DELETE) │ Not applicable  │ YES      │ YES                │
+│ arn:aws:iam::049881439828:role/aws-reserved/sso.amazonaws.com/AWSReservedSSO_interns_9b819cbe299f5da5                │ AWS SSO (arn:aws:iam::049881439828:saml-provider/AWSSSO_6cc8120b9b76e4be_DO_NOT_DELETE) │ Not applicable  │ No       │ No                 │
+│ arn:aws:iam::049881439828:role/aws-reserved/sso.amazonaws.com/AWSReservedSSO_SecurityAudit_f67a30bf6639f876          │ AWS SSO (arn:aws:iam::049881439828:saml-provider/AWSSSO_6cc8120b9b76e4be_DO_NOT_DELETE) │ Not applicable  │ No       │ No                 │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┴─────────────────────────────────────────────────────────────────────────────────────────┴─────────────────┴──────────┴────────────────────╯
 ```
 
-## Route53
+## route53
 This command lists the DNS records for all public and private zones managed by Route53. Use this for application and service enumeration
 
 **Example:**
