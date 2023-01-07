@@ -1,47 +1,22 @@
-| Command Name | Description |
-| - | - |
-| [all-checks](#all-checks) | Run all of the other commands with sane defaults. An homage to Powerview's Invoke-AllChecks. |
-| [access-keys](#access-keys) | Lists active access keys for all users. Useful for cross referencing a key you found with which in-scope account it belongs to.  |
-| [buckets](#filesystems)  | Lists the buckets in the account and gives you handy commands for inspecting them further.<br>:clipboard: **Loot:** Use the commands in the loot file to list and/or download each bucket recursively as needed |
-| [cloudformation](#cloudformation)  | Lists the cloudformation stacks in the account. <br>:clipboard: **Loot:** Generates loot file with stack details, stack parameters, and stack output - look for secrets. |
-| [ecr](#ecr) | List the most recently pushed image URI from all repositories. <br>:clipboard: **Loot:** Use the commands in the loot file to pull selected images down for inspection. |
-| [endpoints](#endpoints) | Enumerates endpoints from various services. Scan these endpoints from both an internal and external position to look for things that don't require authentication, are misconfigured, etc. <br>:clipboard:  **Loot:** Use the data in the loot file as input for your application enumeration tools like Aquatone/Gowitness, gobuster, etc.|
-| [env-vars](#env-vars) | Grabs the environment variables from services that have them (App Runner, ECS, Lambda, Lightsail containers, Sagemaker are supported. If you find a sensitive secret, use `cloudfox iam-simulator` AND `pmapper` to see who has access to them. |
-| [filesystems](#filesystems)  |  Enumerate the EFS and FSx filesystems that you might be able to mount without creds (if you have the right network access). For example, this is useful when you have `ec:RunInstance` but not `iam:PassRole`. <br>:clipboard: **Loot:** Use the loot file to mount the identified filesystems if you have network access |
-| [iam-simulator](#iam-simulator) | Like pmapper, but uses the IAM policy simulator. It uses AWS's evaluation logic, but notably, it doesn't consider transitive access via privesc, which is why you should also always also use pmapper. <br>:clipboard:  **Loot:** The loot file gives you a list of useful pmapper commands |
-| [instances](#instances) | Enumerates useful information for EC2 Instances in all regions like name, public/private IPs, attached role(s), and if the roles are administrative roles or not. <br>:clipboard: **Loot:** Use the data in the loot file as input for nmap and other service enumeration tools. <br>:clipboard:  **Loot:** Generates additional loot file with userdata script data attached to every EC2 instance|
-| [lambda](#lambda)  | Lists the lambda functions in the account, shows you which roles are attached, and if they roles are admin or not. <br>:clipboard: **Loot:** Use the commands in the loot file to download each function.  |
-| [inventory](#inventory) | Gain a rough understanding of size of the account and preferred regions.  |
-| [outbound-assumed-roles](#outbound-assumed-roles)  |  List the roles that have been assumed by principals in this account. This is an excellent way to find outbound attack paths that lead into other accounts. |
-| [permissions](#permissions) | List every IAM Policy permission a principal has (Currently does not include permissions granted via resource policies |
-| [principals](#principals) | Enumerates IAM users and roles so you have the data at your fingertips. |
-| [ram](#ram) | List all resources in this account that are shared with other accounts, or resources from other accounts that are shared with this account. Useful for cross-account attack paths. |
-| [role-trusts](#role-trusts) | Enumerates IAM role trust policies so you can look for overly permissive role trusts or find roles that trust a specific service. |
-| [route53](#route53) | Enumerates all records from all route53 managed zones. Use this for application and service enumeration. <br>:clipboard: **Loot:** Use the data in the loot file as input for nmap and other service enumeration tools.|
-| [secrets](#secrets) | List secrets from SecretsManager and SSM. Look for interesting secrets in the list and then see who has access to them using use `cloudfox iam-simulator` and/or `pmapper`. |
-| [tags](tags) | List all resources with tags, and all of the tags. This can be used similar to inventory as another method to identify what types of resources exist in an account. |
+# CloudFox AWS
 
-## 
+### Prerequisites 
 
-Before you can use the AWS commands, you need to:
-1. Install [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/install-cliv2.html)
-2. Configure the client with your AWS API Key. It's worth noting that the API Key's owner must have read access to the AWS account.
-```
-# aws configure --profile readonly
-AWS Access Key ID [None]: AKIA-[REDACTED]
-AWS Secret Access Key [None]: c9gnnAG-[REDACTED]
-Default region name [None]: us-east-1
-Default output format [None]: json
-```
+https://github.com/BishopFox/cloudfox#prerequisites 
+
+### Command Help 
 
 To list AWS commands:
 ```
-# ./cloudfox aws -h
+ ./cloudfox aws -h
 ```
 For help with each command:
 ```
 ./cloudfox aws [command_name] -h
 ```
+
+## CloudFox AWS Command Usage and Examples
+
 
 ## All Checks
 This command runs all other commands. All CloudFox commands are read-only and will not cause any state change operations.
