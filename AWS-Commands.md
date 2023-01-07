@@ -1,21 +1,12 @@
-# CloudFox AWS
-
-### Prerequisites 
+# CloudFox AWS Command Usage and Examples
 
 https://github.com/BishopFox/cloudfox#prerequisites 
 
-### Command Help 
+**Command Help** 
 
-To list AWS commands:
-```
- ./cloudfox aws -h
-```
-For help with each command:
-```
-./cloudfox aws [command_name] -h
-```
+To list AWS commands: `./cloudfox aws -h`
 
-## CloudFox AWS Command Usage and Examples
+For help with each command: `./cloudfox aws [command_name] -h`
 
 
 ## All Checks
