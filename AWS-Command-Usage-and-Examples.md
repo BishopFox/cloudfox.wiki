@@ -12,7 +12,7 @@
 | Summary | This command runs all other `aws` commands, with the exception of outbound-assumed-roles |
 | Introduced | v1.6.0 |
 | Author | Bishop Fox |
-| Background | We created `all-checks` so that there is a way to get most of the `cloudfox aws` functionality with one single command. Technically one command is missing: The `outbound-assumed-roles` command it just too slow to include in `all-checks`, but we didn't want to rename it `almost-all-checks`, so we kept the name as is :smile:. <br><br>It's also important to know that in `all-checks`, each sub-command is run with reasonable default options, but that does not include all cloudfox functionality. Some commands allow you to access really cool additional functionality with additional options, so make sure to check out each command individual as well. | 
+| Background | We created `all-checks` so that there is a way to get most of the `cloudfox aws` functionality with one single command. Technically one command is missing: The `outbound-assumed-roles` command is just too slow to include in `all-checks`, but we didn't want to rename it `almost-all-checks`, so we kept the name as is :smile:. <br><br>It's also important to know that in `all-checks`, each sub-command is run with reasonable default options, but that does not include all cloudfox functionality. Some commands allow you to access really cool additional functionality with additional options, so make sure to check out each command individual as well. | 
 | Use case 1: |Run (almost) all of the commands at once and record all output to your local filesystem <br> `❯ cloudfox aws -p cflab all-checks` | 
 
 <details>
