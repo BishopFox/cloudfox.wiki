@@ -7,7 +7,6 @@
 **For help with each command:** `./cloudfox aws [command_name] -h`
 
 
-
 ## all-checks
 
 | Command | all-checks |
@@ -20,7 +19,7 @@
 
 <details>
 <summary>Example output: all-checks</summary>
-
+∏
 ```
 ❯ cloudfox aws -p cflab all-checks
 [🦊 cloudfox v1.9.0 🦊 ] AWS Caller Identity: arn:aws:iam::049881439828:user/terraform-user
@@ -463,7 +462,7 @@ docker save 049881439828.dkr.ecr.us-west-2.amazonaws.com/cloudfox-repo:latest -o
 [eks][cflab] 1 clusters with a total of 2 node groups found.
 ```
 
-**Example:**
+**Loot Example:**
 ```
 cat cloudfox-output/aws/cflab/loot/eks-kubeconfig-commands.txt
 #############################################
@@ -477,8 +476,15 @@ aws --profile $profile --region us-east-1 eks update-kubeconfig --name cflab
 
 
 ## elastic-network-interfaces (or eni)
-List all elastic network interfaces, including eni ID, type, external IP, private IP, VPCID, attached instance and a description.
-<br> This command was contributed by: [Dominic Breuker](https://github.com/DominicBreuker)
+| Command | elastic-network-interfaces |
+| - | - |
+| Summary | List all elastic network interfaces, including eni ID, type, external IP, private IP, VPCID, attached instance and a description. |
+| Introduced | v1.9.0 |
+| Author | [Dominic Breuker](https://github.com/DominicBreuker) |
+| Background | Elastic network interfaces are the virtual NICs that get attached to resources in your account, like EC2 instances, RDS databases, ECS tasks, and Elastic Load Balancers. This command get's you ALL of the IP addresses associated with ENIs. Think of the data returned by this module as a superset of the data returned from the instances command. This command gives you all of the IPs associated with EC2 instances, but it also includes IP addresses associated with RDS databases, EFS mounts, Gateways, ELBs, and more. In other words, if you only scan the IP addresses assigned to EC2 instances, you will miss services running in the AWS account.  <br><br> As a penetration tester, you can take the IP addresses generated from this command and feed them into your port scanning tools like `nmap` and your application fingerprinting tools like `Aquatone/EyeWitness/GoWitness`.  | 
+| Use case 1 | **Identify and attack network services** | 
+| Loot file(s): | `loot/elastic-network-interfaces-PrivateIPs.txt` <br> `loot/elastic-network-interfaces-PublicIPs.txt` |
+
 
 **Example:**
 ```
@@ -504,9 +510,44 @@ List all elastic network interfaces, including eni ID, type, external IP, privat
 [elastic-network-interfaces][cflab] 7 elastic network interfaces found.
 ```
 
+**Loot Example:**
+```
+❯ cat cloudfox-output/aws/cflab/loot/elastic-network-interfaces-PrivateIPs.txt
+172.31.29.24
+10.0.1.34
+10.0.1.205
+10.0.1.111
+10.0.1.160
+10.0.1.63
+10.0.1.139
+10.0.1.106
+10.0.1.198
+❯ cat cloudfox-output/aws/cflab/loot/elastic-network-interfaces-PublicIPs.txt
+34.214.146.170
+54.188.27.193
+52.41.51.204
+54.187.4.219
+52.26.221.228
+54.187.54.60
+52.12.121.187
+34.221.102.135
+```
+
+
+
 
 ## endpoints
-This command enumerates endpoints from various services. Look for public endpoints, endpoints that don't require authentication, etc.
+| Command | endpoints |
+| - | - |
+| Summary | This command enumerates endpoints from various services. |
+| Introduced | v1.6.0 |
+| Author | Bishop Fox |
+| Background |  This command queries multiple AWS services that create AWS endpoints for you, i.e., the ones suffixed with `*.amazonaws.com`, `*.cloudfront.net`, and `*.on.aws`. This is yet another place you want to look for vulnerable applications and services in the target environment. There will certainly be overlap between the domain based output of this `endpoints` command and the IP addresses retrieved from the `elastic-network-interfaces` command, but due to virtual hosting, sometimes you will get a different result when you use the correct hostname (aka, this endpoint data). Additionally, with the endpoints command you get the specific port the service is hosted on, rather than just the IP address, which means you can skip the nmap phase if you'd like. <br><br> As a penetration tester, you can take the endpoints generated from this command and feed them into your application fingerprinting tools like `Aquatone/EyeWitness/GoWitness`.  | 
+| Use case 1 | Look for public endpoints that expose sensitive information | 
+| Use case 2 | Look for any endpoint (public or private that does not require authentication, use weak or default credentials, or contain vulnerabilities | 
+| Loot file(s): | `loot/endpoints-UrlsOnly.txt.txt` |
+
+
 
 **Example:**
 ```
@@ -531,10 +572,26 @@ This command enumerates endpoints from various services. Look for public endpoin
 [endpoints] 5 endpoints enumerated.
 ```
 
-## env-vars
-Grabs the environment variables from services that have them (App Runner, ECS, Lambda, Lightsail containers, Sagemaker are supported. If you find a sensitive secret, use `cloudfox iam-simulator` AND `pmapper` to see who has access to them.
+**Loot Example:**
+```
+❯ cat cloudfox-output/aws/cflab/loot/endpoints-UrlsOnly.txt
+http://cloudfox-elb-1403229762.us-west-2.elb.amazonaws.com:80
+https://lxs33inw57msz5qkrylengyr240zvxqg.lambda-url.us-west-2.on.aws/
+https://fzh63adzkekw4tqlrssqqpepra0dfwjk.lambda-url.us-west-2.on.aws/
+```
 
-**Example: Enumerate environment variables in multiple services **
+## env-vars
+
+| Command | env-vars |
+| - | - |
+| Summary | Grabs the environment variables from services that have them (App Runner, ECS, Lambda, Lightsail containers, Sagemaker are supported. |
+| Introduced | v1.6.0 |
+| Author | Bishop Fox |
+| Background |  Environment variables are used to store environmental context at an operating system level. For example, if you don't want to hard-code a specific S3 bucket name into your application, but rather you want your application to write to one S3 bucket when the app runs in prod, and another S3 bucket when it runs in dev, you can code your application to read the value of the S3_BUCKET environment variable at runtime, and use that to figure out which bucket to use for writing. Some AWS services, like Lambda and ECS allow you to set environment variables when you define the workload.  This is perfectly normal and benign. <br><br> However, when sensitive credentials are set as environment variables, this can lead to unintended privilege escalation. Specifically, the issue is that there might be users who have the IAM permissions to read the workload configuration, including environment variables, even though they don't have permission to execute the workloads. Think about someone who has the `lambda:listfunctions` permission, but nothing else. If the user has access to read the environment variables for all lambda functions, and inside an environment variable administrative credentials for the AWS are stored, the user with nothing other than `lambda:listfunctions` can now gain administrative access to the account. <br><br> As a penetration tester, look through the `env-vars` output, and if you find any secrets/credentials, you should track down who has access to those credentials using `cloudfox iam-simulator`'s advanced options, and/or  `pmapper`'s `who-can` command syntax.  
+| Use case 1 | Look for secrets. If you find one, find what IAM principals have permissions to use the secret, and try to gain access to one of those IAM principals.  | 
+
+
+**Example:**
 ```
 ❯ cloudfox aws --profile cf-exec -v2 env-vars
 [🦊 cloudfox v1.6.0 🦊 ] AWS Caller Identity: arn:aws:sts::049881439828:assumed-role/CloudFox-exec-role/aws-go-sdk-1662942784490595000
@@ -554,7 +611,14 @@ Grabs the environment variables from services that have them (App Runner, ECS, L
 ```
 
 ## filesystems
-Enumerate the EFS and FSx filesystems that you might be able to mount without creds (if you have the right network access). For example, this is useful when you have `ec:RunInstance` but not `iam:PassRole`. 
+| Command | filesystems |
+| - | - |
+| Summary | Enumerate the EFS and FSx filesystems that you might be able to mount without credentials (if you have the right network access).|
+| Introduced | v1.6.0 |
+| Author | Bishop Fox |
+| Background | EFS is the most famous AWS filesytem, but this command also looks at the FSx family of filesystems as well. The important thing here is that while EFS and some of the other filessytems provide a mechanim to enforce IAM based authentication, that option is often not used. So this means that if you have internal network access to the VPC, most likely via a compromised or simulated assumed-breach host, you might just be able to mount a filesystem without any credentials and start browsing around. <br><br> As a penetration tester, look through the `filesystems` loot output for the specific commands to mount all of the filesystems contained within the account. If you are in the right VPC and subnet, you might be able to mount the filesystem and browse the files. This is another one of those cases where it might just be easier to run all of the commands in the loot file from your *compromised* host and just hope for the best. Even if IAM is enforced, this just means that have to first gain access to a role that has the right EFS/FSx permissions to mount the share, and then you can mount the share and accces the data. 
+
+
 
 **Example: Enumerate any EFS or FSx shares**
 ```
@@ -572,6 +636,15 @@ Enumerate the EFS and FSx filesystems that you might be able to mount without cr
 [filesystems] Output written to [cloudfox-output/aws/cf-exec/csv/filesystems.csv]
 [filesystems] Loot written to [cloudfox-output/aws/cf-exec/loot/filesystems-mount-commands.txt]
 [filesystems] 1 filesystems found.
+```
+
+**Loot Example:**
+
+```
+❯ cat cloudfox-output/aws/cflab/loot/filesystems-mount-commands.txt
+##########  Mount instructions for EFS - cloudfox-efs ##########
+mkdir -p /efs/fsmt-0e32c91201616cd48/
+sudo mount -t nfs -o nfsvers=4.1,rsize=1048576,wsize=1048576,hard,timeo=600,retrans=2,noresvport 10.0.1.160:/ /efs/fsmt-0e32c91201616cd48
 ```
 
 ## iam-simulator
