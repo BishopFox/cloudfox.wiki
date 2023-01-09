@@ -1,16 +1,22 @@
-# CloudFox AWS Command Usage and Examples
+**Prerequisites:** https://github.com/BishopFox/cloudfox#prerequisites 
 
-https://github.com/BishopFox/cloudfox#prerequisites 
+**To list AWS commands:** `./cloudfox aws -h`
 
-**Command Help** 
-
-To list AWS commands: `./cloudfox aws -h`
-
-For help with each command: `./cloudfox aws [command_name] -h`
+**For help with each command:** `./cloudfox aws [command_name] -h`
 
 
-## All Checks
-This command runs all other commands. All CloudFox commands are read-only and will not cause any state change operations.
+## all-checks
+
+| Command Info | all-checks |
+| - | - |
+| Summary | This command runs all other aws commands, with the exception of outbound-assumed-roles |
+| Introduced | v1.6.0 |
+| Author | Bishop Fox |
+| Background | In the spirit of Powerview's `Invoke-AllChecks` command, we wanted there to be a way to get most of the `cloudfox aws` functionality with one single command. As it turns out, the `outbound-assumed-roles` command it just too slow to include in `all-checks`, but we didn't want to rename it "almost-all-checks", so we kept the name as is :smile:. <br><br>It's also important to know that in `all-checks` each sub command is run with reasonable default options, but some commands allow you to access really cool additional functionality with additional options, so make sure to check out each command individual as well. | 
+| Use case 1: |Run (almost) all of the commands at once and record all output to your local filesystem <br> `❯ cloudfox aws -p cflab all-checks` | 
+
+<details>
+<summary>Example output: all-checks</summary>
 
 ```
 ❯ cloudfox aws -p cflab all-checks
@@ -172,9 +178,19 @@ This command runs all other commands. All CloudFox commands are read-only and wi
 [🦊 cloudfox 🦊 ] That's it! Check your output files for situational awareness and check your loot files for next steps.
 [🦊 cloudfox 🦊 ] FYI, we skipped the outbound-assumed-roles module in all-checks (really long run time). Make sure to try it out manually.
 ```
+</details>
 
 ## access-keys
-This command maps all active access key IDs for all users in an AWS account. This is useful if you want to search for specific access keys in files or if you have found an access key and wants to find out which user it belongs to.
+
+| Command | access-keys |
+| - | - |
+| Summary | This command maps all active access key IDs for all users in an AWS account. |
+| Introduced | v1.6.0 |
+| Author | Bishop Fox |
+| Background| For a long time, people were granted access to AWS via user accounts which could log in with a user/password (Web, aka Console access), or an access key/secret key (CLI access). The problem is that these access keys don't expire. So if you accidentally check in your access key to GitHub, or to PyPi, or to NPM, anyone with access to those sources can use your hardcoded credentials. <br><br>While putting your access keys into a public location is really bad, it is also bad if you drop these keys into a private location like a private repository or a private organizational Google Drive share.  Because it means that any other users in your organization with access to that private repo, or that Google Drive share can just grab your credentials and log into AWS as you.| 
+| Use case 1: **Found a key** | You just got an access key and you want to see if it belongs to any of your in-scope accounts and which user it belongs to. Look for the access key in the list of keys associated with this account and any other in-scope accounts.  |
+| Use case 2: **Hunt for keys** | Use the access key IDs from this module as your seed list and search for them in other services like Github, Gitlab, Bitbucket, Slack, Sharepoint, Google Drive, Confluence, Jira, etc.| 
+| Loot file(s): | `loot/access-keys.txt` |
 
 **Example 1: maps all active access keys for all users in the account**
 ```
@@ -212,7 +228,17 @@ This command maps all active access key IDs for all users in an AWS account. Thi
 ```
 
 ## buckets
-Lists the buckets in the account and gives you handy commands for inspecting them further.
+
+| Command | buckets |
+| - | - |
+| Summary | Lists the buckets in the account and gives you handy commands for inspecting them further. |
+| Introduced | v1.6.0 |
+| Author | Bishop Fox |
+| Background | S3 buckets contain files. Buckets can be public or private, and files within buckets can also be public or private. If a bucket is public, and it contains sensitive or private data, that can be bad. That's the stuff you hear about on the news. The important to think to look for when evaluating bucket permissions is the combination of list and get permissions. If you can get (download) all of the objects in the bucket, but you can't list them, thats not useful *unless* you already know the file names or locations.  But if you can list and get the objects, you can essentially download the entire bucket. <br><br>Just because a bucket is private, it does not mean it is not a target on a cloud penetration test. If you are acting as a compromised user or application, and that application has access to a private bucket, that is an attack path worth investigating. As a penetration tester, you'll want to figure out what buckets exist, select the ones that seem interesting, and then ultimately, you'll want to get the objects (files) that seem interesting within the buckets. The way this often plays out is that you use this buckets module to help find interesting items, and then as you gain more access on your penetration test, you check to see if you have gained access to a principal that has permission to access the objects you have identified as interesting. When you have, you can use the commands in the loot file to download the contents of the bucket. |
+| Use case 1: <br>**Find interesting buckets** | The first thing you should do is look to see which buckets look interesting. Look for buckets names that look like they contain sensitive data, or secrets, or both.|
+| Use case 2: <br>**Selectively list and/or download files** | Use the pre-populated commands in the loot file to list the file names of certain buckets, and download files from the buckets. You will need to execute these commands as a principal with permission to list and download objects in the targeted buckets, which you might or might not have. | 
+| Loot file(s): | `loot/bucket-commands.txt` |
+
 
 **Example:**
 ```
@@ -235,8 +261,34 @@ Lists the buckets in the account and gives you handy commands for inspecting the
 [buckets] 5 buckets found.
 ```
 
+**Loot Example:** 
+```
+❯ cat cloudfox-output/aws/cflab/loot/bucket-commands.txt
+#############################################
+# The profile you will use to perform these commands is most likely not the profile you used to run CloudFox
+# Set the $profile environment variable to the profile you are going to use to inspect the buckets.
+# E.g., export profile=dev-prod.
+#############################################
+
+# ------------------------------
+# Bucket: cloudfox-bucket2-zwt9j
+# Recursively list all file names
+aws --profile $profile s3 ls --human-readable --summarize --recursive --page-size 1000 s3://cloudfox-bucket2-zwt9j/
+# Download entire bucket (do this with caution as some buckets are HUGE)
+mkdir -p ./s3-buckets/cloudfox-bucket2-zwt9j
+aws --profile $profile s3 cp s3://cloudfox-bucket2-zwt9j/ ./s3-buckets/cloudfox-bucket2-zwt9j --recursive
+```
+
 ## cloudformation
-Lists the cloudformation stacks in the account. Generates loot file with stack details, stack parameters, and stack output - look for secrets.
+
+| Command | cloudformation |
+| - | - |
+| Summary | Lists the cloudformation stacks in the account. Generates loot file with stack details, stack parameters, and stack output.   |
+| Introduced | v1.8.0 |
+| Author | Bishop Fox |
+| Background | Cloudformation is AWS's infrastructure as code service. You can create a Cloudformation template, than when executed, creates the AWS resources described in the template. For example, a single Cloudformation template, when executed, can create an EC2 instance, an S3 bucket, and an IAM role, and then it can then attach the IAM role to the EC2 instance. You can sometimes find secrets in Cloudformation templates. This is not as fruitful as finding secrets in environment variables or EC2 user-data scripts, but it is still worth looking. AWS automatically redacts secrets that match certain naming conventions in certain locations, but if you get lucky, you will find a password, API key, or something valuable here. 
+| Use case 1: <br>**Look for Secrets** | Search the loot file for any secrets. |
+| Loot file(s): | `loot/cloudformation-data.txt` |
 
 **Example:**
 
@@ -257,9 +309,50 @@ Lists the cloudformation stacks in the account. Generates loot file with stack d
 [cloudformation][cflab] Loot written to [cloudfox-output/aws/cflab/loot/cloudformation-data.txt]
 ```
 
+**Loot Example:**
+
+```
+❯ cat cloudfox-output/aws/cflab/loot/cloudformation-data.txt
+#############################################
+# Look for secrets. Use something like trufflehog
+#############################################
+
+=============================================
+Stack Name: privesc-cloudformationStack
+Stack Outputs:
+Stack Parameters:
+Stack Template:
+ {"Resources":{"Secret1":{"Properties":{"Description":"Super strong password that nobody would ever be able to guess","Name":"iam-vulnerable","SecretString":"Summer2021!"},"Type":"AWS::SecretsManager::Secret"}}}
+=============================================
+=============================================
+Stack Name: token
+Stack Outputs:
+Stack Parameters:
+Stack Parameter Key: IP
+Stack Parameter Value: 74.69.129.103
+Stack Parameter Key: VPC
+Stack Parameter Value: vpc-0c924df8a157859e0
+Stack Parameter Key: Subnet
+Stack Parameter Value: subnet-0be80af569fa0e1a4
+Stack Template:
+ Parameters:
+  IP:
+    Type: String
+    Description: Enter your source IPv4 address
+...omitted for brevity...
+```
 
 ## ecr
-List the most recently pushed image from all repositories. Use the loot file to pull selected images down with docker/nerdctl for inspection
+
+| Command | ecr |
+| - | - |
+| Summary | List the most recently pushed image from all repositories.    |
+| Introduced | v1.6.0 |
+| Author | Bishop Fox |
+| Background | ECR is a container image registry, like DockerHub. An organization can use ECR to host public public images, but most organizations use it mainly for private images that are used in their private infrastructure. Sometimes, the people who create images include sensitive credentials or sensitive client data in the image itself, which should not be the case. The recommended approach is to keep the container image free of hardcoded credentials or data and to pull that information down to the container at runtime. <br><br> As a penetration tester, if you have access to a principal that can download container images from ECR, you should use commands in the loot file to pull selected container images to your local filesystem, look for secrets, sensitive data, or anything else that might help you mean the penetration testing objectives. | 
+| Use case 1: | Look for Secrets and/or other sensitive data. | 
+| Loot file(s): | `loot/cloudformation-data.txt` |
+
 
 **Example:**
 ```
@@ -278,9 +371,32 @@ List the most recently pushed image from all repositories. Use the loot file to 
 [ecr][cflab] 1 repositories found.
 ```
 
+**Loot Example:**
+```
+❯ cat cloudfox-output/aws/cflab/loot/ecr-pull-commands.txt
+#############################################
+# The profile you will use to perform these commands is most likely not the profile you used to run CloudFox
+# Set the $profile environment variable to the profile you are going to use to inspect the repositories.
+# E.g., export profile=dev-prod.
+#############################################
+
+aws --profile $profile --region us-west-2 ecr get-login-password | docker login --username AWS --password-stdin 049881439828.dkr.ecr.us-west-2.amazonaws.com
+docker pull 049881439828.dkr.ecr.us-west-2.amazonaws.com/cloudfox-repo:latest
+docker inspect 049881439828.dkr.ecr.us-west-2.amazonaws.com/cloudfox-repo:latest
+docker history --no-trunc 049881439828.dkr.ecr.us-west-2.amazonaws.com/cloudfox-repo:latest
+docker run -it --entrypoint /bin/sh 049881439828.dkr.ecr.us-west-2.amazonaws.com/cloudfox-repo:latest
+docker save 049881439828.dkr.ecr.us-west-2.amazonaws.com/cloudfox-repo:latest -o cloudfox-repo.tar
+```
+
 ## ecs-tasks
-List all ecs tasks. This returns a list of ecs tasks and associated cluster, task definition, container instance, launch type, and associated IAM principal.
-<br>This command was contributed by: [Dominic Breuker](https://github.com/DominicBreuker)
+| Command | ecs-tasks |
+| - | - |
+| Summary | List all ecs tasks. This returns a list of ecs tasks and associated cluster, task definition, container instance, launch type, and associated IAM principal.    |
+| Introduced | v1.9.0 |
+| Author | [Dominic Breuker](https://github.com/DominicBreuker) |
+| Background | The Elastic Container Service is a way for you to run containers in AWS in a managed way. You can run a container directly on a EC2 image if you'd like. You can also use Kubernetes to run containers. Think of ECS as somewhere in between doing it yourself, and using full blown Kubernetes. You create a task definition which defines what container image to use, what code to deploy, what IAM role to associate, and many other container configuration options. You can then configure a task that deploys the task definition and, optionally, maps a service to the task definition so it is accessible to other resources.<br><br> As a penetration tester, you can first think about attacking ECS tasks from a network perspective. Just like you can run code on an EC2 instance and target it via it's DNS name or IP address, you can do the same to ECS tasks. Like EC2, these are mostly going to be running web based services, but they can and often do run non web based services. <br><br> Also like EC2 instances, if you can compromise a service running on an ECS task and gain RCE or SSRF, you can access the temporary credentials applied to the task and perform any action that the task can perform.  | 
+| Use case 1: | Attack network services running on ECS tasks. Use the loot files with tools like `nmap, Aquatone/EyeWitness/GoWitness`. If you compromise a service, try to access the task's IAM role. | 
+| Loot file(s): | `loot/ecs-tasks-PublicIPs.txt` <br> `loot/ecs-tasks-PrivateIPs.txt`|
 
 
 **Example:**
@@ -303,8 +419,26 @@ List all ecs tasks. This returns a list of ecs tasks and associated cluster, tas
 [ecs-tasks][cflab] 1 ECS tasks found.
 ```
 
+**Example:**
+```
+❯ cat cloudfox-output/aws/cflab/loot/ecs-tasks-PublicIPs.txt
+52.41.51.204
+❯ cat cloudfox-output/aws/cflab/loot/ecs-tasks-PrivateIPs.txt
+10.0.1.205
+```
+
+
 ## eks
-List all EKS clusters, see if they expose their endpoint publicly, and check the associated IAM roles attached to reach cluster or node group. Generates a loot file with the `aws eks udpate-kubeconfig` command needed to connect to each cluster. 
+
+| Command | eks |
+| - | - |
+| Summary | List all EKS clusters, see if they expose their endpoint publicly, and check the associated IAM roles attached to reach cluster or node group. Generates a loot file with the `aws eks udpate-kubeconfig` command needed to connect to each cluster.    |
+| Introduced | v1.9.0 |
+| Author | Bishop Fox |
+| Background | Kubernetes is a container orchestrator, aka, a way to run containers. EKS is AWS's managed Kubernetes offering. Penetration testing AWS with managed Kubernetes is kind of by like the movie inception. You don't have a clear view of the Kubernetes layer until you're in the Kubernetes layer. You first need to gain access to a user with access to the Kubernetes cluster, or a service within the cluster to see what's going on. <br><br>Another thing to note is you can have an environment where 90% of the "secret sauce" of the company uses AWS native services like EC2, S3, RDS, Lambda, etc., and maybe 10% uses EKS/Kubernetes. You can also have an environment where 10% of the "secret sauce" is running on AWS services, and 90% is running inside the EKS cluster.  Another illustrative example: you can have an AWS account running at a cost of $100k/month where the whole account consists of 1 EKS cluster! Not an EC2 instance, Lambda function, RDS database, or S3 bucket in sight. <br><br> As a penetration tester, if EKS is in use, you wan't to see if there is any way to gain access to a principal with access to the target cluster(s).  One important note here, is that you might find a principal with the `eks:update-kubeconfig` permission, but that is only half of what you need to access the cluster. That gives you the ability to connect to the cluster, but then it depends on if your user has access to the cluster (that configuration can happens in the cluster itself (`kube-system/configmaps/aws-auth`), and not in AWS).| 
+| Use case 1: <br>**Look for access to clusters** | Use the loot file commands to see if any of your compromised principals have access to any of the EKS clusters. This authorization check happens inside the cluster, so this is a case where brute force (seeing if you can access all of the clusters) might be fruitful. |
+| Loot file(s): | `loot/eks-kubeconfig-commands.txt` |
+
 
 **Example:**
 ```
@@ -325,6 +459,19 @@ List all EKS clusters, see if they expose their endpoint publicly, and check the
 [eks][cflab] Loot written to [cloudfox-output/aws/cflab/loot/eks-kubeconfig-commands.txt]
 [eks][cflab] 1 clusters with a total of 2 node groups found.
 ```
+
+**Example:**
+```
+cat cloudfox-output/aws/cflab/loot/eks-kubeconfig-commands.txt
+#############################################
+# The profile you will use to perform these commands is most likely not the profile you used to run CloudFox
+# Set the $profile environment variable to the profile you are going to use to inspect the repositories.
+# E.g., export profile=found_creds
+#############################################
+
+aws --profile $profile --region us-east-1 eks update-kubeconfig --name cflab
+```
+
 
 ## elastic-network-interfaces (or eni)
 List all elastic network interfaces, including eni ID, type, external IP, private IP, VPCID, attached instance and a description.
