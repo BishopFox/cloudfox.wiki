@@ -1,8 +1,11 @@
+# AWS Command Usage and Examples
+
 **Prerequisites:** https://github.com/BishopFox/cloudfox#prerequisites 
 
 **To list AWS commands:** `./cloudfox aws -h`
 
 **For help with each command:** `./cloudfox aws [command_name] -h`
+
 
 
 ## all-checks
