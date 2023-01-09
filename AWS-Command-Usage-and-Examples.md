@@ -7,7 +7,7 @@
 
 ## all-checks
 
-| Command Info | all-checks |
+| Command | all-checks |
 | - | - |
 | Summary | This command runs all other aws commands, with the exception of outbound-assumed-roles |
 | Introduced | v1.6.0 |
