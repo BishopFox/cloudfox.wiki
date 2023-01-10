@@ -26,7 +26,7 @@ To sign in, use a web browser to open the page https://microsoft.com/devicelogin
 
 To list Azure commands:
 ```
-# ./cloudfox azure -h
+./cloudfox azure -h
 ```
 For help with a specific subcommand:
 ```
