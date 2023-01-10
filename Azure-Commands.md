@@ -1,6 +1,7 @@
 Before you can use the Azure commands, you need to:
 1. Install [Azure CLI](https://docs.microsoft.com/en-us/cli/azure/install-azure-cli)
-2. Authenticate with the client:
+2. Download the latest CloudFox binary for your platform of choice from our [releases page](https://github.com/BishopFox/cloudfox/releases)
+3. Authenticate with the client:
 ```
 # az login
 To sign in, use a web browser to open the page https://microsoft.com/devicelogin and enter the code [REDACTED] to authenticate.
