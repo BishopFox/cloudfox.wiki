@@ -1,5 +1,5 @@
 Before you can use the Azure commands, you need to:
-1. Download the latest CloudFox binary from our [releases page](https://github.com/BishopFox/cloudfox/releases)
+1. Download the latest CloudFox binary from our [releases page](https://github.com/BishopFox/cloudfox/releases)  
 NOTE: if the latest pre-compiled binary doesn't have all functionality present in this guide, please download from one of our dev branches and build from source.
 2. Install [Azure CLI](https://docs.microsoft.com/en-us/cli/azure/install-azure-cli)
 3. Authenticate with the client:
