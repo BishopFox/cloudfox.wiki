@@ -19,7 +19,6 @@
 
 <details>
 <summary>Example output: all-checks</summary>
-∏
 ```
 ❯ cloudfox aws -p cflab all-checks
 [🦊 cloudfox v1.9.0 🦊 ] AWS Caller Identity: arn:aws:iam::049881439828:user/terraform-user
@@ -648,7 +647,17 @@ sudo mount -t nfs -o nfsvers=4.1,rsize=1048576,wsize=1048576,hard,timeo=600,retr
 ```
 
 ## iam-simulator
-Like pmapper, but uses the IAM policy simulator. It uses AWS's evaluation logic, but notably, it doesn't consider transitive access via privesc, which is why you should also always also use pmapper. 
+
+| Command | filesystems |
+| - | - |
+| Summary | Like pmapper, but uses the IAM policy simulator. It uses AWS's evaluation logic, but notably, it doesn't consider transitive access via privesc, which is why you should also always also use pmapper.  |
+| Introduced | v1.6.0 |
+| Author | Bishop Fox |
+| Background | The IAM "Simulate Principal Policy" feature allows you to test test if a particular IAM principal (i.e., user or role) can perform an action on a resource.  <br><br> As a penetration tester, there are some actions (aka permissions) that are quite interesting, and I often want to know who can perform those permissions on all resources. For example, who can read all objects in all S3 buckets? It would be nice to have a short list of everyone who can do that. Or, who can use the ssm:StartSession permission on all resources? That's what the default mode does. It takes a hardcoded list of actions that are interesting to penetration testers, and asks who has the permission to perform those actions. <br><br> However, this is only the default mode in cloudfox. If you look at the examples below, you can use the command line parameters to ask a lot of different questions to the iam-simulator. |
+| Use case 1 | Check every principal against the hardcoded list of interesting (for a pentester) permissions | 
+| Use case 2 | Check a specific principal against the hardcoded list of interesting permissions | 
+| Use case 3 | Check a specific principal against a specific permission | 
+| Use case 4 | Check all principals against a specific permission | 
 
 **Example: Default mode checks every principal against a hardcoded list of specific permissions for any resource**
 ```
