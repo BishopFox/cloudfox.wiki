@@ -770,15 +770,15 @@ sudo mount -t nfs -o nfsvers=4.1,rsize=1048576,wsize=1048576,hard,timeo=600,retr
 
 
 ## Instances
-This command enumerates the following information for EC2 Instances in all regions of an AWS account:
-* Instance ID
-* Instance Name
-* Instance Profile
-* Zone
-* Instance State
-* Internal IP
-* External IP
-* "userData" Attribute
+| Command | instances |
+| - | - |
+| Summary | List all EC2 instances, including IP address information and associated IAM principal. |
+| Introduced | v1.6.0 |
+| Background | The EC2 service allows you to run virtual machines in AWS. As a penetration tester with internal access to the Virtual Private Cloud (VPC), you can use CloudFox to enumerate which IP addresses are live, and then apply your traditional penetration testing methodology here - nmap to identify services, use other tools to identify what applications are running on any open ports, etc. <br><br> If you can compromise a service running on an EC2 instance and gain RCE or SSRF, you can access the temporary credentials applied to the task and perform any action that the task can perform. <br><br> Additionally, EC2 instances often store scripts or other metadata in the user-data attribute, and that is often a place where you can find secrets or other sensitive information. | 
+| Use case 1: | Attack network services running on EC2 tasks. Use the loot files with tools like `nmap, Aquatone/EyeWitness/GoWitness`. If you compromise a service, try to access the task's IAM role. | 
+| Use case 2: | Use the --userdata flag to generate a loot file that contains the user-data for every EC2 instance in the account, so that you can look for secrets or other sensitive data | 
+| Use case 3: | Quickly identify which EC2 instances, including which instances have admin permissions attached and target those for privesc |
+| Loot file(s): | `loot/instances-ec2PrivateIPs.txt` <br> `loot/instances-ec2PrivateIPs.txt` <br> `loot/instances-userdata.txt` |
 
 **Example 1: Enumerate general information about EC2 instances, including which instances have admin permissions attached**  
 ```
@@ -828,7 +828,13 @@ export RDS_PASSWORD="]M=rsDq}p9n:u{6*$dz2}}t7D:YH#k7"
 ```
 
 ## Inventory
-This command enumerates resource counts by service by region. Quickly find out which regions are used by the client
+| Command | inventory |
+| - | - |
+| Summary | Quickly identify the rough size and the regions used for an AWS account.  |
+| Introduced | v1.6.0 |
+| Background | As a penetration tester, inventory is a great way to quickly get a rough idea of which regions are used by a particular AWS account, which of the more popular service are being used, and roughly how big an account is.<br><br> It's important to know that CloudFox's inventory command only count's a subset of the services that AWS supports. | 
+| Use case 1: | Quickly learn what regions are being used. This will prevent you from completely missing huge chucks (or small chunks) of attackable surface area because you forgot to look at other regions.  | 
+| Use case 2: | Quickly learn what the most common services are. This will help you focus your methodology on the services that are used by this particular AWS account | 
 
 **Example:**
 ```
@@ -876,7 +882,14 @@ This command enumerates resource counts by service by region. Quickly find out w
 ```
 
 ## Lambda
-Lists the lambda functions in the account, including which one's have admin roles attached. Also gives you handy commands for downloading each function.
+| Command | lambda |
+| - | - |
+| Summary | Lists the Lambda functions in the account, including which one's have admin roles attached. Also gives you handy commands for downloading each function. |
+| Introduced | v1.8.0 |
+| Background | The Lambda service allows you to run code in AWS without an EC2 instance or even your own container image. You upload your code, and other things can "trigger" your lambda function to act. <br><br> If you can compromise a service running on an lambda function and gain RCE, you can access the temporary credentials applied to the container running the function and perform any action that the task can perform. | 
+| Use case 1: | Quickly identify which Lambda instances, including which functions have admin permissions attached and target those for exploitation. |
+| Loot file(s): | `loot/lambda.txt` |
+
 
 **Example:**
 ```
