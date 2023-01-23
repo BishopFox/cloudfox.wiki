@@ -1007,8 +1007,7 @@ export RDS_PASSWORD="]M=rsDq}p9n:u{6*$dz2}}t7D:YH#k7"
 | - | - |
 | Summary | Looks for pmapper data stored on the local filesystem, [in the locations defined here](https://github.com/nccgroup/PMapper/wiki/Frequently-Asked-Questions#where-does-pmapper-store-its-data). If pmapper data has been found (you already ran `pmapper graph create`), then this command will use this data to build a graph in cloudfox memory let you know who can privesc to admin.   |
 | Introduced | v1.9.0 |
-| Background | As documented in our blog post [IAM Vulnerable - Assessing the AWS Assessment Tools
-](https://bishopfox.com/blog/assessing-the-aws-assessment-tools) pmapper, or principalmapper, is the most accurate open source AWS policy simulator project that takes into account privilege escalation. Cloudfox will not install or run pmapper for you, for because pmapper stores it's graph data in a predictable location, this cloudfox command will look to see if that data exists, and if it does, it give you a list of all of the principals that pmapper thinks can escalate to admin. <br><br> Additionally, some of the other cloudfox commands have been cofigured to enrich their output with pmapper data if it exists. |
+| Background | As documented in our blog post [IAM Vulnerable - Assessing the AWS Assessment Tools](https://bishopfox.com/blog/assessing-the-aws-assessment-tools) pmapper, or principalmapper, is the most accurate open source AWS policy simulator project that takes into account privilege escalation. Cloudfox will not install or run pmapper for you, for because pmapper stores it's graph data in a predictable location, this cloudfox command will look to see if that data exists, and if it does, it give you a list of all of the principals that pmapper thinks can escalate to admin. <br><br> Additionally, some of the other cloudfox commands have been cofigured to enrich their output with pmapper data if it exists. |
 
 
 
