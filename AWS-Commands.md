@@ -14,11 +14,12 @@
 | Summary | This command runs all other `aws` commands, with the exception of outbound-assumed-roles |
 | Introduced | v1.6.0 |
 | Author | Bishop Fox |
-| Background | We created `all-checks` so that there is a way to get most of the `cloudfox aws` functionality with one single command. Technically one command is missing: The `outbound-assumed-roles` command is just too slow to include in `all-checks`, but we didn't want to rename it `almost-all-checks`, so we kept the name as is :smile:. <br><br>It's also important to know that in `all-checks`, each sub-command is run with reasonable default options, but that does not include all cloudfox functionality. Some commands allow you to access really cool additional functionality with additional options, so make sure to check out each command individual as well. | 
+| Background | We created `all-checks` so that there is a way to get most of the `cloudfox aws` functionality with one single command. The `outbound-assumed-roles` command is just too slow to include in `all-checks`, but we didn't want to rename it `almost-all-checks`, so we kept the name as is :smile:. <br><br>It's also important to know that in `all-checks`, each sub-command is run with reasonable default options, but that does not include all cloudfox functionality. Some commands allow you to access really cool additional functionality with additional options, so make sure to check out each command individual as well. | 
 | Use case 1: |Run (almost) all of the commands at once and record all output to your local filesystem <br> `❯ cloudfox aws -p cflab all-checks` | 
 
 <details>
 <summary>Example output: all-checks</summary>
+∏
 ```
 ❯ cloudfox aws -p cflab all-checks
 [🦊 cloudfox v1.9.0 🦊 ] AWS Caller Identity: arn:aws:iam::049881439828:user/terraform-user
@@ -474,7 +475,7 @@ aws --profile $profile --region us-east-1 eks update-kubeconfig --name cflab
 ```
 
 
-## elastic-network-interfaces (or eni)
+## elastic-network-interfaces
 | Command | elastic-network-interfaces |
 | - | - |
 | Summary | List all elastic network interfaces, including eni ID, type, external IP, private IP, VPCID, attached instance and a description. |
@@ -769,7 +770,8 @@ sudo mount -t nfs -o nfsvers=4.1,rsize=1048576,wsize=1048576,hard,timeo=600,retr
 
 
 
-## Instances
+## instances
+
 | Command | instances |
 | - | - |
 | Summary | List all EC2 instances, including IP address information and associated IAM principal. |
@@ -779,6 +781,8 @@ sudo mount -t nfs -o nfsvers=4.1,rsize=1048576,wsize=1048576,hard,timeo=600,retr
 | Use case 2: | Use the --userdata flag to generate a loot file that contains the user-data for every EC2 instance in the account, so that you can look for secrets or other sensitive data | 
 | Use case 3: | Quickly identify which EC2 instances, including which instances have admin permissions attached and target those for privesc |
 | Loot file(s): | `loot/instances-ec2PrivateIPs.txt` <br> `loot/instances-ec2PrivateIPs.txt` <br> `loot/instances-userdata.txt` |
+
+
 
 **Example 1: Enumerate general information about EC2 instances, including which instances have admin permissions attached**  
 ```
@@ -827,7 +831,8 @@ export RDS_PASSWORD="]M=rsDq}p9n:u{6*$dz2}}t7D:YH#k7"
 [instance-userdata] Loot written to [cloudfox-output/aws/cf-exec/loot/instance-userdata.txt]
 ```
 
-## Inventory
+## inventory
+
 | Command | inventory |
 | - | - |
 | Summary | Quickly identify the rough size and the regions used for an AWS account.  |
@@ -835,6 +840,9 @@ export RDS_PASSWORD="]M=rsDq}p9n:u{6*$dz2}}t7D:YH#k7"
 | Background | As a penetration tester, inventory is a great way to quickly get a rough idea of which regions are used by a particular AWS account, which of the more popular service are being used, and roughly how big an account is.<br><br> It's important to know that CloudFox's inventory command only count's a subset of the services that AWS supports. | 
 | Use case 1: | Quickly learn what regions are being used. This will prevent you from completely missing huge chucks (or small chunks) of attackable surface area because you forgot to look at other regions.  | 
 | Use case 2: | Quickly learn what the most common services are. This will help you focus your methodology on the services that are used by this particular AWS account | 
+
+
+
 
 **Example:**
 ```
@@ -881,7 +889,8 @@ export RDS_PASSWORD="]M=rsDq}p9n:u{6*$dz2}}t7D:YH#k7"
 [inventory] 70 resources enumerated in the services we looked at. This is NOT the total number of resources in the account.
 ```
 
-## Lambda
+## lambda
+
 | Command | lambda |
 | - | - |
 | Summary | Lists the Lambda functions in the account, including which one's have admin roles attached. Also gives you handy commands for downloading each function. |
@@ -913,7 +922,15 @@ export RDS_PASSWORD="]M=rsDq}p9n:u{6*$dz2}}t7D:YH#k7"
 
 
 ## outbound-assumed-roles
-List the roles that have been assumed by principals in this account. This is an excellent way to find outbound attack paths that lead into other accounts.
+
+| Command | outbound-assumed-roles |
+| - | - |
+| Summary | List the roles that have been assumed by principals in this account. This is an excellent way to find outbound attack paths that lead into other accounts. |
+| Introduced | v1.6.0 |
+| Background | You can think of role assumption like Run-As in Windows/Active Directory. It's essentially like saying `user A` has permissions to run commands as `user B`.  In AWS, you can create a role in one account (e.g., the `development` account) that can be assumed by another principal, even in a different account (e.g., the `production` account). <br><br> So how do you find these relationships? If you have read-only style access to the `development` account, you can use the cloudfox `role-trusts` command to quickly look at all of the roles in that `development` account and see which roles are configured to trust which principals, which is useful info for a penetration tester. <br><br> But, let's say you don't have read-only type access to production, and you want to know if there is any role in production that trusts a principal in development. One cool way to do that is by looking at the Cloudtrail logs in `development` for any AssumedRole events that show that a principal in `development` has assumed a role in `production`. And that's exactly what this command does. <br><br> This command searches all Cloudtrail logs so in large accounts that have been around for a while, it can take a long time to run, which is why it has been removed from `all-checks`.  <br><br> Also note, that if your goal is to get to `production`, and you already have read-only access to production, it is much easier to just run the `role-trusts` command in production and look for any roles that trust something in `development`. 
+| Use case 1: | You have access to account A, but not account B, and you want to see if there are any principals in account A that have access to assume roles in account B. If you find any, you can target those principals in account A because once you gain access ot them, you can then gain access to account B.  |
+
+
 
 **Example:**
 ```
@@ -935,7 +952,15 @@ List the roles that have been assumed by principals in this account. This is an 
 ```
 
 ## permissions
-Enumerates all of the IAM permissions available to a principal (resource-based permissions not included yet)
+
+| Command | permissions |
+| - | - |
+| Summary | Enumerates all of the IAM permissions available to a principal (resource-based permissions not included yet). |
+| Introduced | v1.6.0 |
+| Background | A principal (which means a user or a role) gets it's permissions from the policies applied to it. Each user or role can have 0, 1, or many policies applied to it, and each of those policies can grant any number of permissions. <br><br> This module is very simple - It just iterates over each principal, and then iterates over every policy applied to each principal, and then prints every permission granted within each of the policies. What this gives you is a really quick and dirty way to see what permissions any principal has. <br><br>It's important to note that this module does not take into account transitive access. If user A can privesc to user B, user A can really do all of the stuff that user be can do, but we don't take that into account here. We simply list the permissions that user A has been directly assigned. |
+| Use case 1: | You want to know what permissions a user or role has without going to the web console and expanding each policy widget one at a tine| 
+| Use case 2: | You want to quickly find out all of the principals that have access to a specific service you are interested in. (You can grep the output for the specific service or permission - just be mindful that if the user has been granted ec2:* and you grep for ec2:RunInstances, your grep will not match. If you want to be more precise, use the `iam-simulator` command instead) |
+
 
 **Example:**
 ```
@@ -977,7 +1002,17 @@ Enumerates all of the IAM permissions available to a principal (resource-based p
 ```
 
 ## pmapper
-Looks for pmapper data stored on the local filesystem, [in the locations defined here](https://github.com/nccgroup/PMapper/wiki/Frequently-Asked-Questions#where-does-pmapper-store-its-data). If pmapper data has been found (you already ran `pmapper graph create`), then this command will use this data to build a graph in cloudfox memory let you know who can privesc to admin.  
+
+| Command | pmapper |
+| - | - |
+| Summary | Looks for pmapper data stored on the local filesystem, [in the locations defined here](https://github.com/nccgroup/PMapper/wiki/Frequently-Asked-Questions#where-does-pmapper-store-its-data). If pmapper data has been found (you already ran `pmapper graph create`), then this command will use this data to build a graph in cloudfox memory let you know who can privesc to admin.   |
+| Introduced | v1.9.0 |
+| Background | As documented in our blog post [IAM Vulnerable - Assessing the AWS Assessment Tools
+](https://bishopfox.com/blog/assessing-the-aws-assessment-tools) pmapper, or principalmapper, is the most accurate open source AWS policy simulator project that takes into account privilege escalation. Cloudfox will not install or run pmapper for you, for because pmapper stores it's graph data in a predictable location, this cloudfox command will look to see if that data exists, and if it does, it give you a list of all of the principals that pmapper thinks can escalate to admin. <br><br> Additionally, some of the other cloudfox commands have been cofigured to enrich their output with pmapper data if it exists. |
+
+
+
+
 
 **Example:**
 ```
@@ -1007,7 +1042,13 @@ Looks for pmapper data stored on the local filesystem, [in the locations defined
 
 
 ## principals
-Enumerates IAM users and Roles so you have the data at your fingertips.
+| Command | principals |
+| - | - |
+| Summary | Enumerates IAM users and Roles so you have the data at your fingertips.  |
+| Introduced | v1.6.0 |
+| Background | AWS uses the term principal to encompass IAM users and IAM roles. It's nice to have this information in a greppable form. |
+
+
 
 **Example:**
 ```
@@ -1055,7 +1096,15 @@ Enumerates IAM users and Roles so you have the data at your fingertips.
 ```
 
 ## ram
-List all resources in this account that are shared with other accounts, or resources from other accounts that are shared with this account. Useful for cross-account attack paths.
+
+| Command | ram |
+| - | - |
+| Summary | List all resources in this account that are shared with other accounts, or resources from other accounts that are shared with this account. Useful for cross-account attack paths. |
+| Introduced | v1.8.0 |
+| Background | AWS RAM is a service that enables users to share AWS resources with other AWS accounts or within their own organization. This is useful to builders, but it also has scary security implications. It is a way poke holes the account level securiy boundry. For example, if you compromise the `DEV` environment, but there is a resouce from the `PROD` account that is shared with the `DEV` account, this becomes a potential path for an attacker to from `DEV` to `PROD`. |
+
+
+
 
 **Example:**
 ```
@@ -1075,9 +1124,13 @@ List all resources in this account that are shared with other accounts, or resou
 ```
 
 ## role-trusts
-This command will give you three tables. One for roles that trust one or more principals. Another one for roles that trust an AWS service. And a third for roles that trust a federated identity. It is possible that one role shows up in multiple tables because one role can trust one or more of these entities. 
 
-Use this data to search IAM role trust policies for trusts to a specific principal or an AWS account. This is particularly useful when assessing privilege escalation paths through assume role actions. In most cases, the assuming role will also need to have the "sts:AssumeRole" permission, however if the trusted principal is specifically named in the trust policy and belongs in the same account as the trusting role, the the trusted role does not need the "sts:AssumeRole" permission.  
+| Command | role-trusts |
+| - | - |
+| Summary | This command will give you three tables. One for roles that trust one or more principals. Another one for roles that trust an AWS service. And a third for roles that trust a federated identity. It is possible that one role shows up in multiple tables because one role can trust one or more of these entities.  |
+| Introduced | v1.6.0 |
+| Background | You can think of role assumption like Run-As in Windows/Active Directory. It's essentially like saying `user A` has permissions to run commands as `user B`.  In AWS, you can create a role in one account (e.g., the `development` account) that can be assumed by another principal, even in a different account (e.g., the `production` account). <br><br> So how do you find these relationships? If you have read-only style access to the `development` account, you can use the cloudfox `role-trusts` command to quickly look at all of the roles in that `development` account and see which roles are configured to trust which principals, which is useful info for a penetration tester. And you can do the same in any other in-scope account where you have read-only access. | 
+| Use case 1| Use this data to search IAM role trust policies for trusts to a specific principal or an AWS account. This is particularly useful when assessing privilege escalation paths through assume role actions. In most cases, the assuming role will also need to have the `sts:AssumeRole` permission, however if the trusted principal is specifically named in the trust policy and belongs in the same account as the trusting role, the the trusted role does not need the `sts:AssumeRole` permission.  |
 
 **Example:**  
 ```
@@ -1137,7 +1190,14 @@ Use this data to search IAM role trust policies for trusts to a specific princip
 ```
 
 ## route53
-This command lists the DNS records for all public and private zones managed by Route53. Use this for application and service enumeration
+
+| Command | route53 |
+| - | - |
+| Summary | This command lists the DNS records for all public and private zones managed by Route53. Use this for application and service enumeration  |
+| Introduced | v1.6.0 |
+| Background | Route53 is AWS's DNS registrar service. There is no requirement that you need to use route53 in your AWS account, but many organizations that use AWS also use route53 for their hosted zones. <br><br> As a penetratin tester, it is really great news when a client uses Route53 because we can simply enumerate all of the hosted zones using our read-only access and use that to find potentiallh exploitable endpoints. |
+
+
 
 **Example:**
 ```
@@ -1168,8 +1228,16 @@ This command lists the DNS records for all public and private zones managed by R
 [route53] 14 DNS records found.
 ```
 
-## Secrets
-This command lists secrets from SecretsManager and SSM. Look for interesting secrets in the list and then see who has access to them
+## secrets
+
+| Command | secrets |
+| - | - |
+| Summary | This command lists secrets from SecretsManager and SSM. Look for interesting secrets in the list and then see who has access to them  |
+| Introduced | v1.6.0 |
+| Background | AWS SecretsManager and SSM Paremeters two different ways to store secrets in AWS that can be used by other services. They have some differences that make one a better fit for some use cases, and the other a better fit for others, but as a penetration tester, you can think about them as roughly the same. <br><br>These services allow you to store secrets as resources, and then rather than hardcoding these secrets in your lambda functions and other resources, you can code the secret name into your lambda function (or lambda function environment variable) so that the secret is only pulled at runtime (rather than being hardcoded). <br><br>As a penetration tester, it's really helpful to look at what secrets are stored in these services, and if you find something that looks interesting, you can spend your time trying to gain access to a principal that has access to that secret.  For instnace, you might find a secret in an AWS account that is a hardcoded credential to a GCP or Azure account. If you can gain admin in this AWS account, that means you can also gain access to anything those secrets provide access to as well.|
+
+
+
 
 **Example:**
 ```
@@ -1196,7 +1264,13 @@ This command lists secrets from SecretsManager and SSM. Look for interesting sec
 ```
 
 ## tags
-List all resources with tags and all of the tags. This can be used similar to inventory as another method to identify what types of resources exist in an account.
+
+| Command | tags |
+| - | - |
+| Summary | List all resources with tags and all of the tags. This can be used similar to inventory as another method to identify what types of resources exist in an account. |
+| Introduced | v1.6.0 |
+| Background | AWS allows you to put tags on resources, and sometimes these tags can be really helpful in gaining situtational awareness. The tag values might give you hint's as to what is going on in the target AWS account that are not obvious otherwise. |
+
 
 **Example:**
 ```
