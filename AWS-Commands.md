@@ -921,6 +921,56 @@ export RDS_PASSWORD="]M=rsDq}p9n:u{6*$dz2}}t7D:YH#k7"
 ```
 
 
+## network-ports
+
+| Command | network-ports |
+| - | - |
+| Summary | Enumerates AWS services that are potentially exposing a network service. The security groups and the network ACLs are parsed for each resource to determine what ports are potentially exposed. |
+| Introduced | v1.10.0 |
+| Background | Network ACLs and Security Groups are frequently used to define access to AWS network services. This module attempts to parse the rules to determine if *anyone* can access an exposed port or range or ports. <br><br> The supported services are currently: EC2, ECS, EFS, ElastiCache, ELBv2, Lightsail, and RDS. <br><br> Try scanning from any or all network locations you have access to, such as within a VPC. <br><br> Consider modifying the nmap flags to store the results in your preferred output format. Try out a nmap merge script to aggregate your scan results into a single file: <br> https://github.com/CBHue/nMap_Merger/blob/master/nMapMerge.py <br> https://github.com/opsdisk/scantron/blob/master/console/scan_results/merge_nmap_xml_files.py |
+| Use case 1: | Quickly identify AWS services, which may be exposing TCP or UDP ports. |
+| Loot file(s): | `loot/network-ports-private-ipv4.txt` <br> `loot/network-ports-public-ipv4.txt` <br> `loot/network-ports-public-ipv6.txt` |
+
+**Example:**
+```
+❯ cloudfox aws -p cflab network-ports -v2
+[🦊 cloudfox v1.10.0 🦊 ] AWS Caller Identity: arn:aws:iam::049881439828:user/terraform-user
+[network-ports][cflab] Enumerating potentially accessible network services for account 049881439828.
+[network-ports][cflab] Supported Services: EC2, ECS, EFS, ElastiCache, ELBv2, Lightsail, RDS
+[network-ports] Status: 115/115 tasks complete (0 errors -- For details check /Users/user/.cloudfox/cloudfox-error.log)
+╭───────────┬───────────┬──────────┬────────────────────────────────────────────────────┬──────────────────╮
+│  Service  │  Region   │ Protocol │                        Host                        │      Ports       │
+├───────────┼───────────┼──────────┼────────────────────────────────────────────────────┼──────────────────┤
+│ EC2       │ us-east-1 │ tcp      │ 172.31.57.70                                       │ 80,443,8000-8010 │
+│ EC2       │ us-east-1 │ udp      │ 172.31.57.70                                       │ 8081             │
+│ EC2       │ us-east-1 │ tcp      │ 10.8.7.67                                          │ 0-65535          │
+│ EC2       │ us-east-1 │ udp      │ 10.8.7.67                                          │ 0-65535          │
+│ ECS       │ us-east-1 │ tcp      │ 10.0.1.245                                         │ 8080             │
+│ Lightsail │ us-east-1 │ tcp      │ 172.26.13.73                                       │ 0-65535          │
+│ Lightsail │ us-east-1 │ udp      │ 172.26.13.73                                       │ 0-65535          │
+│ EC2       │ us-east-1 │ tcp      │ 52.91.145.179                                      │ 80,443,8000-8010 │
+│ EC2       │ us-east-1 │ udp      │ 52.91.145.179                                      │ 8081             │
+│ EC2       │ us-east-1 │ tcp      │ 18.215.254.56                                      │ 0-65535          │
+│ EC2       │ us-east-1 │ udp      │ 18.215.254.56                                      │ 0-65535          │
+│ ECS       │ us-east-1 │ tcp      │ 34.200.248.106                                     │ 8080             │
+│ ELBv2     │ us-east-1 │ tcp      │ elb-1-a58eb4ba1c690b7e.elb.us-east-1.amazonaws.com │ 53,80,8081,9888  │
+│ ELBv2     │ us-east-1 │ udp      │ elb-1-a58eb4ba1c690b7e.elb.us-east-1.amazonaws.com │ 53               │
+│ Lightsail │ us-east-1 │ tcp      │ 44.192.57.241                                      │ 0-65535          │
+│ Lightsail │ us-east-1 │ udp      │ 44.192.57.241                                      │ 0-65535          │
+│ EC2       │ us-east-1 │ tcp      │ 2600:1f18:62ae:4900:a4c4:a17b:72a3:ce52            │ 0-65535          │
+│ EC2       │ us-east-1 │ udp      │ 2600:1f18:62ae:4900:a4c4:a17b:72a3:ce52            │ 0-65535          │
+│ Lightsail │ us-east-1 │ tcp      │ 2600:1f18:6770:db00:4c5b:4f32:1735:dca8            │ 0-65535          │
+│ Lightsail │ us-east-1 │ udp      │ 2600:1f18:6770:db00:4c5b:4f32:1735:dca8            │ 0-65535          │
+╰───────────┴───────────┴──────────┴────────────────────────────────────────────────────┴──────────────────╯
+[network-ports][cflab] Output written to [cloudfox-output/aws/cflab/table/network-ports.txt]
+[network-ports][cflab] Output written to [cloudfox-output/aws/cflab/csv/network-ports.csv]
+[network-ports][cflab] Loot written to [cloudfox-output/aws/cflab/loot/network-ports-private-ipv4.txt]
+[network-ports][cflab] Loot written to [cloudfox-output/aws/cflab/loot/network-ports-public-ipv4.txt]
+[network-ports][cflab] Loot written to [cloudfox-output/aws/cflab/loot/network-ports-public-ipv6.txt]
+[network-ports][cflab] 20 network services found.
+```
+
+
 ## outbound-assumed-roles
 
 | Command | outbound-assumed-roles |
