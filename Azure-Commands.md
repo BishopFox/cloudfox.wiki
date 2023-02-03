@@ -126,7 +126,7 @@ The `rbac` command maps the Azure RBAC role assignments at subscription or tenan
 ```
 
 ## Storage
-The `storage` command is still under development. Currently it only displays limited data about the storage accounts as shown in the examples below.
+The `storage` command lists the storage containers in a tenant or subscription, and for the containers that have public blobs it parses their public URLs and writes it to a loot file.
 
 **Example 1: enumerating storage accounts at tenant level**  
 ```
