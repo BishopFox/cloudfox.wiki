@@ -173,16 +173,5 @@ https://storageo8mpi8ly68.blob.core.windows.net/containerbghlpn3f96/test1.txt
 https://storageo8mpi8ly68.blob.core.windows.net/containerbghlpn3f96/test2.txt
 https://storageo8mpi8ly68.blob.core.windows.net/containerbghlpn3f96/test3.txt
 https://storageo8mpi8ly68.blob.core.windows.net/containerbghlpn3f96/test4.txt
-https://storaget24glzw6uv.blob.core.windows.net/container2vx3qx3kth/test1.txt
-https://storaget24glzw6uv.blob.core.windows.net/container2vx3qx3kth/test2.txt
-https://storaget24glzw6uv.blob.core.windows.net/container2vx3qx3kth/test3.txt
-https://storaget24glzw6uv.blob.core.windows.net/container2vx3qx3kth/test4.txt
-https://storaget24glzw6uv.blob.core.windows.net/container3vsww2t0fi/test1.txt
-https://storaget24glzw6uv.blob.core.windows.net/container3vsww2t0fi/test2.txt
-https://storaget24glzw6uv.blob.core.windows.net/container3vsww2t0fi/test3.txt
-https://storaget24glzw6uv.blob.core.windows.net/container3vsww2t0fi/test4.txt
-https://storaget24glzw6uv.blob.core.windows.net/container9osxp02mza/test1.txt
-https://storaget24glzw6uv.blob.core.windows.net/container9osxp02mza/test2.txt
-https://storaget24glzw6uv.blob.core.windows.net/container9osxp02mza/test3.txt
-https://storaget24glzw6uv.blob.core.windows.net/container9osxp02mza/test4.txt
+...omitted for brevity...
 ```
