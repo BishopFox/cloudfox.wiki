@@ -153,12 +153,6 @@ The `storage` command is still under development. Currently it only displays lim
 ```
 ./cloudfox az storage --subscription BBBBBBBB-BBBB-BBBB-BBBB-BBBBBBBB
 [🦊 cloudfox DEV 🦊 ][storage] Enumerating storage accounts for subscription BBBBBBBB-BBBB-BBBB-BBBB-BBBBBBBB
-╭──────────────────────────────────┬──────────────────────┬───────────────┬─────────────────────╮
-│         Subscription ID          │ Storage Account Name │     Kind      │ Public Blob Allowed │
-├──────────────────────────────────┼──────────────────────┼───────────────┼─────────────────────┤
-│ BBBBBBBB-BBBB-BBBB-BBBB-BBBBBBBB │ Storage-1112131415   │ KindStorageV2 │ true                │
-│ BBBBBBBB-BBBB-BBBB-BBBB-BBBBBBBB │ Storage-16171819     │ KindStorageV2 │ false               │
-╰──────────────────────────────────┴──────────────────────┴───────────────┴─────────────────────╯
 ╭──────────────────────────────────────┬──────────────────────┬─────────────────────┬───────────────╮
 │           Subscription ID            │ Storage Account Name │   Container Name    │ Access Status │
 ├──────────────────────────────────────┼──────────────────────┼─────────────────────┼───────────────┤
