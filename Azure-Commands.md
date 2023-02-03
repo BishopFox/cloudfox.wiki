@@ -132,16 +132,22 @@ The `storage` command is still under development. Currently it only displays lim
 ```
 ./cloudfox az storage --tenant 11111111-1111-1111-1111-11111111
 [🦊 cloudfox DEV 🦊 ][storage] Enumerating storage accounts for tenant 11111111-1111-1111-1111-11111111
-╭──────────────────────────────────┬──────────────────────┬─────────────────┬─────────────────────╮
-│         Subscription ID          │ Storage Account Name │      Kind       │ Public Blob Allowed │
-├──────────────────────────────────┼──────────────────────┼─────────────────┼─────────────────────┤
-│ AAAAAAAA-AAAA-AAAA-AAAA-AAAAAAAA │ Storage-12345        │ KindBlobStorage │ true                │
-│ AAAAAAAA-AAAA-AAAA-AAAA-AAAAAAAA │ Storage-678910       │ KindStorageV2   │ false               │
-│ BBBBBBBB-BBBB-BBBB-BBBB-BBBBBBBB │ Storage-1112131415   │ KindStorageV2   │ true                │
-│ BBBBBBBB-BBBB-BBBB-BBBB-BBBBBBBB │ Storage-16171819     │ KindStorageV2   │ false               │
-╰──────────────────────────────────┴──────────────────────┴─────────────────┴─────────────────────╯
-[storage] Output written to [cloudfox-output/azure/tenants/11111111-1111-1111-1111-11111111/table/storage.txt]
-[storage] Output written to [cloudfox-output/azure/tenants/11111111-1111-1111-1111-11111111/csv/storage.csv]
+╭──────────────────────────────────────┬──────────────────────┬─────────────────────┬───────────────╮
+│           Subscription ID            │ Storage Account Name │   Container Name    │ Access Status │
+├──────────────────────────────────────┼──────────────────────┼─────────────────────┼───────────────┤
+│ AAAAAAAA-AAAA-AAAA-AAAA-AAAAAAAAAAAA │ storageo8mpi8ly68    │ container0ud33jox9x │ private       │
+│ AAAAAAAA-AAAA-AAAA-AAAA-AAAAAAAAAAAA │ storageo8mpi8ly68    │ containerbghlpn3f96 │ public        │
+│ AAAAAAAA-AAAA-AAAA-AAAA-AAAAAAAAAAAA │ storageo8mpi8ly68    │ containerto6e4m5qrq │ private       │
+│ AAAAAAAA-AAAA-AAAA-AAAA-AAAAAAAAAAAA │ storageo8mpi8ly68    │ containerx7mib885sz │ private       │
+│ AAAAAAAA-AAAA-AAAA-AAAA-AAAAAAAAAAAA │ storaget24glzw6uv    │ container3vsww2t0fi │ public        │
+│ BBBBBBBB-BBBB-BBBB-BBBB-BBBBBBBBBBBB │ storaget24glzw6uv    │ container9osxp02mza │ public        │
+│ BBBBBBBB-BBBB-BBBB-BBBB-BBBBBBBBBBBB │ storaget24glzw6uv    │ containerefnkpiaibh │ private       │
+│ BBBBBBBB-BBBB-BBBB-BBBB-BBBBBBBBBBBB │ storaget24glzw6uv    │ container2768ebzuf0 │ private       │
+│ BBBBBBBB-BBBB-BBBB-BBBB-BBBBBBBBBBBB │ storaget24glzw6uv    │ container2vx3qx3kth │ public        │
+╰──────────────────────────────────────┴──────────────────────┴─────────────────────┴───────────────╯
+[storage][tenant-11111111-1111-1111-1111-111111111111] Output written to [cloudfox-output/azure/tenants/11111111-1111-1111-1111-111111111111/table/storage.txt]
+[storage][tenant-11111111-1111-1111-1111-111111111111] Output written to [cloudfox-output/azure/tenants/11111111-1111-1111-1111-111111111111/csv/storage.csv]
+[storage][tenant-11111111-1111-1111-1111-111111111111] Loot file written to [cloudfox-output/azure/tenants/11111111-1111-1111-1111-111111111111/loot/public-blob-urls.txt]
 ```
 **Example 2: enumerating storage accounts at subscription level**  
 ```
@@ -153,6 +159,36 @@ The `storage` command is still under development. Currently it only displays lim
 │ BBBBBBBB-BBBB-BBBB-BBBB-BBBBBBBB │ Storage-1112131415   │ KindStorageV2 │ true                │
 │ BBBBBBBB-BBBB-BBBB-BBBB-BBBBBBBB │ Storage-16171819     │ KindStorageV2 │ false               │
 ╰──────────────────────────────────┴──────────────────────┴───────────────┴─────────────────────╯
-[storage] Output written to [cloudfox-output/azure/subscriptions/BBBBBBBB-BBBB-BBBB-BBBB-BBBBBBBB/table/storage.txt]
-[storage] Output written to [cloudfox-output/azure/subscriptions/BBBBBBBB-BBBB-BBBB-BBBB-BBBBBBBB/csv/storage.csv]
+╭──────────────────────────────────────┬──────────────────────┬─────────────────────┬───────────────╮
+│           Subscription ID            │ Storage Account Name │   Container Name    │ Access Status │
+├──────────────────────────────────────┼──────────────────────┼─────────────────────┼───────────────┤
+│ BBBBBBBB-BBBB-BBBB-BBBB-BBBBBBBBBBBB │ storaget24glzw6uv    │ container9osxp02mza │ public        │
+│ BBBBBBBB-BBBB-BBBB-BBBB-BBBBBBBBBBBB │ storaget24glzw6uv    │ containerefnkpiaibh │ private       │
+│ BBBBBBBB-BBBB-BBBB-BBBB-BBBBBBBBBBBB │ storaget24glzw6uv    │ container2768ebzuf0 │ private       │
+│ BBBBBBBB-BBBB-BBBB-BBBB-BBBBBBBBBBBB │ storaget24glzw6uv    │ container2vx3qx3kth │ public        │
+╰──────────────────────────────────────┴──────────────────────┴─────────────────────┴───────────────╯
+[storage][subscription-BBBBBBBB-BBBB-BBBB-BBBB-BBBBBBBBBBBB] Output written to [cloudfox-output/azure/subscriptions/BBBBBBBB-BBBB-BBBB-BBBB-BBBBBBBBBBBB/table/storage.txt]
+[storage][subscription-BBBBBBBB-BBBB-BBBB-BBBB-BBBBBBBBBBBB] Output written to [cloudfox-output/azure/subscriptions/BBBBBBBB-BBBB-BBBB-BBBB-BBBBBBBBBBBB/csv/storage.csv]
+[storage][subscription-BBBBBBBB-BBBB-BBBB-BBBB-BBBBBBBBBBBB] Loot file written to [cloudfox-output/azure/subscriptions/BBBBBBBB-BBBB-BBBB-BBBB-BBBBBBBBBBBB/loot/public-blob-urls.txt]
+```
+
+Moreover, the storage command will create a file in the loot folder with the public object URLs to make it easy to access:
+```
+$ cat ./cloudfox-output/azure/subscriptions/BBBBBBBB-BBBB-BBBB-BBBB-BBBBBBBBBBBB/loot/public-blob-urls.txt 
+https://storageo8mpi8ly68.blob.core.windows.net/containerbghlpn3f96/test1.txt
+https://storageo8mpi8ly68.blob.core.windows.net/containerbghlpn3f96/test2.txt
+https://storageo8mpi8ly68.blob.core.windows.net/containerbghlpn3f96/test3.txt
+https://storageo8mpi8ly68.blob.core.windows.net/containerbghlpn3f96/test4.txt
+https://storaget24glzw6uv.blob.core.windows.net/container2vx3qx3kth/test1.txt
+https://storaget24glzw6uv.blob.core.windows.net/container2vx3qx3kth/test2.txt
+https://storaget24glzw6uv.blob.core.windows.net/container2vx3qx3kth/test3.txt
+https://storaget24glzw6uv.blob.core.windows.net/container2vx3qx3kth/test4.txt
+https://storaget24glzw6uv.blob.core.windows.net/container3vsww2t0fi/test1.txt
+https://storaget24glzw6uv.blob.core.windows.net/container3vsww2t0fi/test2.txt
+https://storaget24glzw6uv.blob.core.windows.net/container3vsww2t0fi/test3.txt
+https://storaget24glzw6uv.blob.core.windows.net/container3vsww2t0fi/test4.txt
+https://storaget24glzw6uv.blob.core.windows.net/container9osxp02mza/test1.txt
+https://storaget24glzw6uv.blob.core.windows.net/container9osxp02mza/test2.txt
+https://storaget24glzw6uv.blob.core.windows.net/container9osxp02mza/test3.txt
+https://storaget24glzw6uv.blob.core.windows.net/container9osxp02mza/test4.txt
 ```
