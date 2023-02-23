@@ -1323,6 +1323,7 @@ export RDS_PASSWORD="]M=rsDq}p9n:u{6*$dz2}}t7D:YH#k7"
 
 **Example:**
 
+```
 ❯ cloudfox aws -p cflab -v2 sns
 [🦊 cloudfox v1.10.0-prerelease 🦊 ] AWS Caller Identity: arn:aws:iam::049881439828:user/terraform-user
 [sns][cflab] Enumerating SNS topics for account 049881439828.
@@ -1341,7 +1342,7 @@ export RDS_PASSWORD="]M=rsDq}p9n:u{6*$dz2}}t7D:YH#k7"
 [sns][cflab] 3 topics found.
 [sns][cflab] Access policies stored to: cloudfox-output/aws/cflab/loot/sns-policies
 [sns][cflab] For context and next steps: https://github.com/BishopFox/cloudfox/wiki/AWS-Commands#sns
-
+```
 
 ## sqs 
 
@@ -1355,6 +1356,7 @@ export RDS_PASSWORD="]M=rsDq}p9n:u{6*$dz2}}t7D:YH#k7"
 
 **Example:** 
 
+```
 ❯ cloudfox aws -p cflab -v2 sqs
 [🦊 cloudfox v1.10.0-prerelease 🦊 ] AWS Caller Identity: arn:aws:iam::049881439828:user/terraform-user
 [sqs][cflab] Enumerating SQS queues for account 049881439828.
@@ -1375,6 +1377,7 @@ export RDS_PASSWORD="]M=rsDq}p9n:u{6*$dz2}}t7D:YH#k7"
 [sqs][cflab] 4 queues found.
 [sqs][cflab] Access policies stored to: cloudfox-output/aws/cflab/loot/sqs-policies
 [sqs][cflab] For context and next steps: https://github.com/BishopFox/cloudfox/wiki/AWS-Commands#sqs
+```
 
 ## tags
 
