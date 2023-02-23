@@ -1312,6 +1312,70 @@ export RDS_PASSWORD="]M=rsDq}p9n:u{6*$dz2}}t7D:YH#k7"
 [secrets] 7 secrets found.
 ```
 
+## sns 
+
+| Command | secrets |
+| - | - |
+| Summary | This command enumerates all of the sns topics and gives you the commands to subscribe to a topic or send messages to a topic (if you have the permissions needed). This command only deals with topics, and not the SMS functionality. This command also attempts to summarize topic resource policies if they exist. | 
+| Introduced | v1.10.0 |
+| Author | [Dominic Breuker](https://github.com/DominicBreuker) and BF team |
+| Background | AWS SNS is pub/sub service. This command only deas with topics, and not the SMS functionality. The way topics work is that you have publishers, or applications/services authorized to send messages to a topic, and you have subscribers, or applications/services that receive messages from a topic. The interesting thing about SNS topics is that you can have one or more publishers and one or more subscribers. <br><br>As a penetration tester, you usually become interested in SNS topics if you find you have compromised a principal that has some SNS permissions, like `sns:subscribe` or `sns:publish`. <br><br>If you have `sns:subscribe`, you can add yourself as a subscriber. The cool thing here is that adding yourself as a subscriber does not affect the other subscribers, so it's kind of like adding a network tap on an ethernet cable. You just get a copy of all of the messages sent to the topic. Why would you do this? Well two reasons: First, you can look for sensitive information in the messages.<br><br>And secondly, if you also have `sns:publish` you can first subscribe and see if there are any injection points in the message that *might* get you some type of SSRF/RCE type vuln in the service that is consuming the SNS messages | 
+
+**Example:**
+
+❯ cloudfox aws -p cflab -v2 sns
+[🦊 cloudfox v1.10.0-prerelease 🦊 ] AWS Caller Identity: arn:aws:iam::049881439828:user/terraform-user
+[sns][cflab] Enumerating SNS topics for account 049881439828.
+[sns] Status: 17/17 regions complete (0 errors -- For details check /Users/sethart/.cloudfox/cloudfox-error.log)
+╭────────────────────────────────────────────────────────────┬─────────┬──────────────────────────────────────────────────╮
+│                            ARN                             │ Public? │             Resource Policy Summary              │
+├────────────────────────────────────────────────────────────┼─────────┼──────────────────────────────────────────────────┤
+│ arn:aws:sns:us-west-2:049881439828:lambda-sns              │ No      │ Default resource policy: Not exploitable         │
+│ arn:aws:sns:us-west-2:049881439828:user-updates-topic      │ No      │ * can perform 8 actions                          │
+│                                                            │         │ -> Only when AWS:PrincipalAccount = 049881439828 │
+│ arn:aws:sns:us-west-2:049881439828:user-updates-topic.fifo │ No      │ Default resource policy: Not exploitable         │
+╰────────────────────────────────────────────────────────────┴─────────┴──────────────────────────────────────────────────╯
+[sns][cflab] Output written to [cloudfox-output/aws/cflab/table/sns.txt]
+[sns][cflab] Output written to [cloudfox-output/aws/cflab/csv/sns.csv]
+[sns][cflab] Loot written to [cloudfox-output/aws/cflab/loot/sns-commands.txt]
+[sns][cflab] 3 topics found.
+[sns][cflab] Access policies stored to: cloudfox-output/aws/cflab/loot/sns-policies
+[sns][cflab] For context and next steps: https://github.com/BishopFox/cloudfox/wiki/AWS-Commands#sns
+
+
+## sqs 
+
+| Command | secrets |
+| - | - |
+| Summary | This command enumerates all of the sqs queues and gives you the commands to receive messages from a queue and send messages to a queue (if you have the permissions needed). This command also attempts to summarize queue  resource policies if they exist. | 
+| Introduced | v1.10.0 |
+| Author | [Dominic Breuker](https://github.com/DominicBreuker) and BF team |
+| Background | AWS SQS let's you send, store, and receive messages from a queue. It is often used in application to application communication. The way queues work is that you have applications/services authorized to send messages to a queue, and you have applications/services that pull (and subsequently delete) messages from a queue. <br><br>As a penetration tester, you usually become interested in SQS queues if you find you have compromised a principal that has some SQS permissions, like `sqs:ReceiveMessage` or `sqs:SendMessage`. <br><br>If you have `sqs:ReceiveMessage`, you can read messages off of the queue, however this should be done with caution in a production environment. Receiving a message does not delete it from the queue, but this action can potentially cause latency or it could DoS applications that consume the queue messages depending on the queue type. The first reason you would want to read messages off of the queue is that you can look for sensitive information in the messages. .<br><br>And secondly, if you also have `sqs:SendMessage` you can inspect received messages to see if there are any injection points in the message that *might* get you some type of SSRF/RCE type vuln in the service that is consuming the SNS messages, and then use `sqs:SendMessage` to send malicious messages.  | 
+
+
+**Example:** 
+
+❯ cloudfox aws -p cflab -v2 sqs
+[🦊 cloudfox v1.10.0-prerelease 🦊 ] AWS Caller Identity: arn:aws:iam::049881439828:user/terraform-user
+[sqs][cflab] Enumerating SQS queues for account 049881439828.
+[sqs] Status: 17/17 regions complete (0 errors -- For details check /Users/sethart/.cloudfox/cloudfox-error.log)
+╭───────────────────────────────────────────────────────────────────────┬─────────┬────────────────────────────────────────────────────────────╮
+│                                  Arn                                  │ Public? │                  Resource Policy Summary                   │
+├───────────────────────────────────────────────────────────────────────┼─────────┼────────────────────────────────────────────────────────────┤
+│ arn:aws:sqs:us-west-2:049881439828:lambda-sqs                         │ No      │                                                            │
+│ arn:aws:sqs:us-west-2:049881439828:terraform-example-queue            │ YES     │ Statement 0 says: s3.amazonaws.com can SQS:SendMessage     │
+│                                                                       │         │ Statement 1 says: arn:aws:iam::049881439828:root can SQS:* │
+│                                                                       │         │ Statement 2 says: Everyone can perform 2 actions           │
+│ arn:aws:sqs:us-west-2:049881439828:terraform-example-queue-deadletter │ No      │                                                            │
+│ arn:aws:sqs:us-west-2:049881439828:terraform-example-queue.fifo       │ No      │                                                            │
+╰───────────────────────────────────────────────────────────────────────┴─────────┴────────────────────────────────────────────────────────────╯
+[sqs][cflab] Output written to [cloudfox-output/aws/cflab/table/sqs.txt]
+[sqs][cflab] Output written to [cloudfox-output/aws/cflab/csv/sqs.csv]
+[sqs][cflab] Loot written to [cloudfox-output/aws/cflab/loot/sqs-commands.txt]
+[sqs][cflab] 4 queues found.
+[sqs][cflab] Access policies stored to: cloudfox-output/aws/cflab/loot/sqs-policies
+[sqs][cflab] For context and next steps: https://github.com/BishopFox/cloudfox/wiki/AWS-Commands#sqs
+
 ## tags
 
 | Command | tags |
