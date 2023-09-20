@@ -19,7 +19,7 @@
 
 <details>
 <summary>Example output: all-checks</summary>
-∏
+
 ```
 ❯ cloudfox aws -p cflab all-checks
 [🦊 cloudfox v1.9.0 🦊 ] AWS Caller Identity: arn:aws:iam::049881439828:user/terraform-user
@@ -180,6 +180,7 @@
 [🦊 cloudfox 🦊 ] That's it! Check your output files for situational awareness and check your loot files for next steps.
 [🦊 cloudfox 🦊 ] FYI, we skipped the outbound-assumed-roles module in all-checks (really long run time). Make sure to try it out manually.
 ```
+
 </details>
 
 ## access-keys
