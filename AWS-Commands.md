@@ -927,6 +927,7 @@ export RDS_PASSWORD="]M=rsDq}p9n:u{6*$dz2}}t7D:YH#k7"
 | - | - |
 | Summary | Enumerates AWS services that are potentially exposing a network service. The security groups and the network ACLs are parsed for each resource to determine what ports are potentially exposed. |
 | Introduced | v1.10.0 |
+| Author | [Wyatt Dahlenburg](https://github.com/wdahlenburg) |
 | Background | Network ACLs and Security Groups are frequently used to define access to AWS network services. This module attempts to parse the rules to determine if *anyone* can access an exposed port or range or ports. <br><br> The supported services are currently: EC2, ECS, EFS, ElastiCache, ELBv2, Lightsail, and RDS. <br><br> Try scanning from any or all network locations you have access to, such as within a VPC. <br><br> Consider modifying the nmap flags to store the results in your preferred output format. Try out a nmap merge script to aggregate your scan results into a single file: <br> https://github.com/CBHue/nMap_Merger/blob/master/nMapMerge.py <br> https://github.com/opsdisk/scantron/blob/master/console/scan_results/merge_nmap_xml_files.py |
 | Use case 1: | Quickly identify AWS services, which may be exposing TCP or UDP ports. |
 | Loot file(s): | `loot/network-ports-private-ipv4.txt` <br> `loot/network-ports-public-ipv4.txt` <br> `loot/network-ports-public-ipv6.txt` |
