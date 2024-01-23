@@ -52,13 +52,13 @@ The whoami command displays information on the current tenant, subscriptions and
 ╰──────────────────────────────────┴──────────────────────────────────┴───────────────────┴─────────────────┴────────┴─────────────────╯
 ```
 
-## Instances
-The `instances` command enumerates the Compute instances' userful information at subscription or tenant level
+## vms
+The `vms` command enumerates the Compute instances' useful information at subscription or tenant level
 
 **Example 1: enumerating instances for a specific subscription**  
 ```
-./cloudfox azure instances --tenant 11111111-1111-1111-1111-11111111
-[🦊 cloudfox DEV 🦊 ][instances] Enumerating VMs for tenant 11111111-1111-1111-1111-11111111
+./cloudfox azure vms --tenant 11111111-1111-1111-1111-11111111
+[🦊 cloudfox DEV 🦊 ][vms] Enumerating VMs for tenant 11111111-1111-1111-1111-11111111
 ╭──────────────────────────────────┬──────────┬─────────────┬─────────────┬─────────────┬────────────────┬─────────────────────╮
 │         Subscription ID          │ VM Name  │ VM Location │ Private IPs │ Public IPs  │ Admin Username │ Resource Group Name │
 ├──────────────────────────────────┼──────────┼─────────────┼─────────────┼─────────────┼────────────────┼─────────────────────┤
@@ -68,14 +68,14 @@ The `instances` command enumerates the Compute instances' userful information at
 │ AAAAAAAA-AAAA-AAAA-AAAA-AAAAAAAA │ TestVM-2 │ us-west-2   │ 192.168.0.3 │ 72.88.100.3 │ admin          │ ResourceGroupA2     │
 │                                  │          │             │ 192.168.0.4 │ 72.88.100.4 │                │                     │
 ╰──────────────────────────────────┴──────────┴─────────────┴─────────────┴─────────────┴────────────────┴─────────────────────╯
-[instances] Output written to [cloudfox-output/azure/tenants/11111111-1111-1111-1111-11111111/table/instances.txt]
-[instances] Output written to [cloudfox-output/azure/tenants/11111111-1111-1111-1111-11111111/csv/instances.csv] 
+[instances] Output written to [cloudfox-output/azure/tenants/11111111-1111-1111-1111-11111111/table/vms.txt]
+[instances] Output written to [cloudfox-output/azure/tenants/11111111-1111-1111-1111-11111111/csv/vms.csv] 
 ```
 
 **Example 2: enumerating instances for a specific tenant**
 ```
-./cloudfox azure instances --subscription AAAAAAAA-AAAA-AAAA-AAAA-AAAAAAAA
-[🦊 cloudfox DEV 🦊 ][instances] Enumerating VMs for subscription AAAAAAAA-AAAA-AAAA-AAAA-AAAAAAAA
+./cloudfox azure vms --subscription AAAAAAAA-AAAA-AAAA-AAAA-AAAAAAAA
+[🦊 cloudfox DEV 🦊 ][vms] Enumerating VMs for subscription AAAAAAAA-AAAA-AAAA-AAAA-AAAAAAAA
 ╭──────────────────────────────────┬──────────┬─────────────┬─────────────┬─────────────┬────────────────┬─────────────────────╮
 │         Subscription ID          │ VM Name  │ VM Location │ Private IPs │ Public IPs  │ Admin Username │ Resource Group Name │
 ├──────────────────────────────────┼──────────┼─────────────┼─────────────┼─────────────┼────────────────┼─────────────────────┤
@@ -85,8 +85,8 @@ The `instances` command enumerates the Compute instances' userful information at
 │ AAAAAAAA-AAAA-AAAA-AAAA-AAAAAAAA │ TestVM-2 │ us-west-2   │ 192.168.0.3 │ 72.88.100.3 │ admin          │ ResourceGroupA2     │
 │                                  │          │             │ 192.168.0.4 │ 72.88.100.4 │                │                     │
 ╰──────────────────────────────────┴──────────┴─────────────┴─────────────┴─────────────┴────────────────┴─────────────────────╯
-[instances] Output written to [cloudfox-output/azure/subscriptions/AAAAAAAA-AAAA-AAAA-AAAA-AAAAAAAA/table/instances.txt]
-[instances] Output written to [cloudfox-output/azure/subscriptions/AAAAAAAA-AAAA-AAAA-AAAA-AAAAAAAA/csv/instances.csv]
+[instances] Output written to [cloudfox-output/azure/subscriptions/AAAAAAAA-AAAA-AAAA-AAAA-AAAAAAAA/table/vms.txt]
+[instances] Output written to [cloudfox-output/azure/subscriptions/AAAAAAAA-AAAA-AAAA-AAAA-AAAAAAAA/csv/vms.csv]
 ```
 
 ## RBAC
