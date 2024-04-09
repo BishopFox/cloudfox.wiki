@@ -1421,7 +1421,7 @@ export RDS_PASSWORD="]M=rsDq}p9n:u{6*$dz2}}t7D:YH#k7"
 
 ```
 
-## tags
+## workloads
 
 | Command | workloads |
 | - | - |
