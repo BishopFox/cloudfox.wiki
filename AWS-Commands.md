@@ -1387,7 +1387,7 @@ export RDS_PASSWORD="]M=rsDq}p9n:u{6*$dz2}}t7D:YH#k7"
 | - | - |
 | Summary | List all resources with tags and all of the tags. This can be used similar to inventory as another method to identify what types of resources exist in an account. |
 | Introduced | v1.6.0 |
-| Background | AWS allows you to put tags on resources, and sometimes these tags can be really helpful in gaining situtational awareness. The tag values might give you hint's as to what is going on in the target AWS account that are not obvious otherwise. |
+| Background | AWS allows you to put tags on resources, and sometimes these tags can be really helpful in gaining situational awareness. The tag values might give you hint's as to what is going on in the target AWS account that are not obvious otherwise. |
 
 
 **Example:**
@@ -1421,6 +1421,45 @@ export RDS_PASSWORD="]M=rsDq}p9n:u{6*$dz2}}t7D:YH#k7"
 
 ```
 
+## tags
+
+| Command | workloads |
+| - | - |
+| Summary | Finds workloads with admin permissions or a path to admin permissions. To find paths to to admin you need to run `pmapper` first on the same host that you will run cloudfox.|
+| Introduced | v1.13.0 |
+| Background | AWS allows you assign IAM roles to workloads. This is more secure than hardcoding credentials into the workloads, however, if the workload becomes compromised, it still means that the attacker will gain access to all of the IAM permissions given to the workload. That's why it's important to use the principle of least privilege when assigning permissions to workloads, and why you rarely want ANY cloud workload running with administrative permissions. |
+
+
+**Example:**
+```
+❯ cloudfox aws --profile cflab workloads
+[🦊 cloudfox v1.14.0-prerelease 🦊 ][cloudfoxable] AWS Caller Identity: arn:aws:iam::987990985088:user/ctf-starting-user
+[🦊 cloudfox v1.14.0-prerelease 🦊 ][cloudfoxable] Account is part of an Organization and is a child account. Management Account: 289507344597
+[workloads][cloudfoxable] Enumerating compute workloads in all regions for account 987990985088.
+[workloads][cloudfoxable] Supported Services: App Runner, EC2, ECS, Lambda
+[workloads] Status: 68/68 tasks complete (0 errors -- For details check /Users/sethart/.cloudfox/cloudfox-error.log)
+╭─────────┬───────────┬──────────────┬────────────────────────────────────────────────────────────────┬──────────────┬────────────────────╮
+│ Service │  Region   │     Name     │                              Role                              │ IsAdminRole? │ CanPrivEscToAdmin? │
+├─────────┼───────────┼──────────────┼────────────────────────────────────────────────────────────────┼──────────────┼────────────────────┤
+│ EC2     │ us-west-2 │ bastion      │ arn:aws:iam::987990985088:role/reyna                           │ No           │ No                 │
+│ Lambda  │ us-west-2 │ consumer     │ arn:aws:iam::987990985088:role/swanson                         │ No           │ No                 │
+│ Lambda  │ us-west-2 │ auth-me      │ arn:aws:iam::987990985088:role/sauerbrunn                      │ No           │ No                 │
+│ Lambda  │ us-west-2 │ test         │ arn:aws:iam::987990985088:role/service-role/test-role-yrxw8win │ No           │ No                 │
+│ Lambda  │ us-west-2 │ producer     │ arn:aws:iam::987990985088:role/producer                        │ No           │ No                 │
+│ Lambda  │ us-west-2 │ furls1       │ arn:aws:iam::987990985088:role/aaronson                        │ No           │ No                 │
+│ Lambda  │ us-west-2 │ executioner  │ arn:aws:iam::987990985088:role/ream                            │ No           │ No                 │
+│ Lambda  │ us-east-2 │ cloudfoxtest │ arn:aws:iam::987990985088:role/service-role/lambdaAdmin        │ YES          │ YES                │
+╰─────────┴───────────┴──────────────┴────────────────────────────────────────────────────────────────┴──────────────┴────────────────────╯
+[workloads][cloudfoxable] Output written to /Users/sethart/.cloudfox/cloudfox-output/aws/cloudfoxable-987990985088/table/workloads.txt
+[workloads][cloudfoxable] Output written to /Users/sethart/.cloudfox/cloudfox-output/aws/cloudfoxable-987990985088/table/workloads-admin.txt
+[workloads][cloudfoxable] Output written to /Users/sethart/.cloudfox/cloudfox-output/aws/cloudfoxable-987990985088/csv/workloads.csv
+[workloads][cloudfoxable] Output written to /Users/sethart/.cloudfox/cloudfox-output/aws/cloudfoxable-987990985088/csv/workloads-admin.csv
+[workloads][cloudfoxable] Output written to /Users/sethart/.cloudfox/cloudfox-output/aws/cloudfoxable-987990985088/json/workloads.json
+[workloads][cloudfoxable] Output written to /Users/sethart/.cloudfox/cloudfox-output/aws/cloudfoxable-987990985088/json/workloads-admin.json
+[workloads][cloudfoxable] 8 compute workloads found.
+[workloads][cloudfoxable] For context and next steps: https://github.com/BishopFox/cloudfox/wiki/AWS-Commands#workloads
+[🦊 cloudfox v1.14.0-prerelease 🦊 ][cloudfoxable] Cached AWS data written to /Users/sethart/.cloudfox/cached-data/aws/987990985088
+```
 
 
 
