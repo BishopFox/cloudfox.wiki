@@ -230,6 +230,35 @@
 [access-keys] 1 access keys found.
 ```
 
+
+## api-gws
+
+| Command | api-gws |
+| - | - |
+| Summary |  Enumerate API gateways. Get a loot file with formatted cURL requests. |
+| Introduced | v1.13.0 |
+| Author | [Wyatt Dahlenburg](https://github.com/wdahlenburg) |
+| Background| API Gateways are the front door to many other services running in AWS. They can load files from S3 buckets, can redirect to lambda functions, and there are many other options as well. As a penetration tester, you want to use any information you have available to you. So if you have the ability to describe API gateways, you might find an API key that will let you interact with the backend service. This command grabs all of the information needed and generates cURL commands for you to poke at the APIs. | 
+| Loot file(s): | `loot/api-gws.txt` |
+
+**Example 1: maps all active access keys for all users in the account**
+```
+[🦊 cloudfox v1.13.2 🦊 ][cloudfoxable] AWS Caller Identity: arn:aws:iam::987990985088:user/ctf-starting-user
+[🦊 cloudfox v1.13.2 🦊 ][cloudfoxable] Account is part of an Organization and is a child account. Management Account: 289507344597
+[api-gw][cloudfoxable] Enumerating api-gateways for account 987990985088.
+[api-gw] Status: 68/68 tasks complete (0 errors -- For details check /Users/sethart/.cloudfox/cloudfox-error.log)
+╭──────────────┬───────────┬──────────┬─────────┬──────────────────────────────────────────────────────────────────┬────────┬────────╮
+│   Service    │  Region   │ Name     │ Method  │ Endpoint                                                         │ ApiKey │ Public │
+├──────────────┼───────────┼──────────┼─────────┼──────────────────────────────────────────────────────────────────┼────────┼────────┤
+│ APIGateway   │ us-east-2 │ api1     │ POST    │ https://abcdefgt7.execute-api.us-east-2.amazonaws.com/prod/add   │ abc    │ True   │
+│ APIGateway   │ us-east-2 │ api2     │ OPTIONS │ https://defghigk.execute-api.us-east-2.amazonaws.com/prod/cart   │        │ True   │
+│ APIGateway   │ us-east-1 │ api3     │ POST    │ https://zbbebfdsd.execute-api.us-east-1.amazonaws.com/UUID/UUID  │        │ True   │
+│ APIGateway   │ us-east-2 │ api1     │ POST    │ https://abcdefgt7.execute-api.us-east-2.amazonaws.com/prod/remove│ abc    │ True   │
+╰──────────────┴───────────┴─────────┴──────────┴──────────────────────────────────────────────────────────────────┴────────┴────────╯
+[api-gw][cloudfoxable] For context and next steps: https://github.com/BishopFox/cloudfox/wiki/AWS-Commands#api-gw
+[🦊 cloudfox v1.13.2 🦊 ][cloudfoxable] Cached AWS data written to /Users/sethart/.cloudfox/cached-data/aws/987990985088
+```
+
 ## buckets
 
 | Command | buckets |
