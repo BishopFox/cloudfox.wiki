@@ -374,6 +374,66 @@ Stack Template:
 ...omitted for brevity...
 ```
 
+
+## codebuild
+
+| Command | codebuild |
+| - | - |
+| Summary | Enumerate CodeBuild projects.   |
+| Introduced | v1.11.0 |
+| Author | Bishop Fox |
+
+**Example:**
+
+```
+❯ cloudfox aws --profile cflab -v2 codebuild
+[🦊 cloudfox v1.13.0 🦊 ] AWS Caller Identity: arn:aws:iam::049881439828:user/seth
+[codebuild][cflab] Enumerating codebuild projects for account 049881439828.
+[codebuild] Status: 21/21 regions complete (4 errors -- For details check /Users/sethart/.cloudfox/cloudfox-error.log)
+╭───────────┬───────────────────────────┬─────────────────────────────────────────────────────────────────────────┬──────────────┬────────────────────╮
+│  Region   │ Name                      │                        Role                                             │ IsAdminRole? │ CanPrivEscToAdmin? │
+├───────────┼───────────────────────────┼─────────────────────────────────────────────────────────────────────────┼──────────────┼────────────────────┤
+│ us-west-2 │ testing-deployment        │ arn:aws:iam::049881439828:role/ecs/deployment/testing                   │ No           │ No                 │
+│ us-west-2 │ notifications-deployment  │ arn:aws:iam::049881439828:role/ecs/deployment/code-build-notifications  │ No           │ No                 │
+│ us-west-2 │ search-deployment         │ arn:aws:iam::049881439828:role/ecs/deployment/code-build--search        │ No           │ No
+╰───────────┴───────────────────────────┴─────────────────────────────────────────────────────────────────────────┴──────────────┴────────────────────╯
+[codebuild][cflab] Output written to /Users/sethart/.cloudfox/cloudfox-output/aws/cflab-049881439828/table/codebuild.txt
+[codebuild][cflab] Output written to /Users/sethart/.cloudfox/cloudfox-output/aws/cflab-049881439828/csv/codebuild.csv
+[codebuild][cflab] Output written to /Users/sethart/.cloudfox/cloudfox-output/aws/cflab-049881439828/json/codebuild.json
+```
+
+## databases
+
+| Command | databases |
+| - | - |
+| Summary | Enumerate RDS databases. Get a loot file with connection strings |
+| Introduced | v1.11.0 |
+| Author | Bishop Fox (Contributions from @enzowritescode) |
+
+**Example:**
+
+```
+❯ cloudfox aws --profile cloudfoxable databases
+[🦊 cloudfox v1.14.0-prerelease 🦊 ][cloudfoxable] AWS Caller Identity: arn:aws:iam::987990985088:user/ctf-starting-user
+[🦊 cloudfox v1.14.0-prerelease 🦊 ][cloudfoxable] Account is part of an Organization and is a child account. Management Account: 289507344597
+[databases][cloudfoxable] Enumerating databases for account 987990985088.
+[databases][cloudfoxable] Supported Services: RDS, Redshift, DynamoDB, DocumentDB, Neptune
+[databases] Status: 51/51 tasks complete (0 errors -- For details check /Users/sethart/.cloudfox/cloudfox-error.log)
+[databases][cloudfoxable] Loot written to [/Users/sethart/.cloudfox/cloudfox-output/aws/cloudfoxable-987990985088/loot/databases-UrlsOnly.txt]
+╭──────────┬────────┬───────────┬──────────────────┬──────┬──────────┬──────────┬──────╮
+│ Service  │ Engine │  Region   │       Name       │ Size │ UserName │ Endpoint │ Port │
+├──────────┼────────┼───────────┼──────────────────┼──────┼──────────┼──────────┼──────┤
+│ DynamoDB │        │ us-west-2 │ my-user-profiles │ 0    │ N/A      │ N/A      │ 0    │
+╰──────────┴────────┴───────────┴──────────────────┴──────┴──────────┴──────────┴──────╯
+[databases][cloudfoxable] Output written to /Users/sethart/.cloudfox/cloudfox-output/aws/cloudfoxable-987990985088/table/databases.txt
+[databases][cloudfoxable] Output written to /Users/sethart/.cloudfox/cloudfox-output/aws/cloudfoxable-987990985088/csv/databases.csv
+[databases][cloudfoxable] Output written to /Users/sethart/.cloudfox/cloudfox-output/aws/cloudfoxable-987990985088/json/databases.json
+[databases][cloudfoxable] Output written to /Users/sethart/.cloudfox/cloudfox-output/aws/cloudfoxable-987990985088/loot/databases-UrlsOnly.txt.txt
+[databases][cloudfoxable] 2 databases found.
+[databases][cloudfoxable] For context and next steps: https://github.com/BishopFox/cloudfox/wiki/AWS-Commands#databases
+[🦊 cloudfox v1.14.0-prerelease 🦊 ][cloudfoxable] Cached AWS data written to /Users/sethart/.cloudfox/cached-data/aws/987990985088
+```
+
 ## ecr
 
 | Command | ecr |
