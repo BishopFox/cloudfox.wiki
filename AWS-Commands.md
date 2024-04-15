@@ -1061,6 +1061,64 @@ export RDS_PASSWORD="]M=rsDq}p9n:u{6*$dz2}}t7D:YH#k7"
 [network-ports][cflab] 20 network services found.
 ```
 
+## orgs
+
+| Command | orgs |
+| - | - |
+| Summary | Enumerate accounts in an organization.   |
+| Introduced | v1.13.0 |
+| Background | As a penetration tester, lateral movement is always important. In the early days all AWS accounts were individual units, but these days they can be grouped together and managed by an AWS service called Organizations. One account is converted to a management account, and that account can control child accounts. As a result, as a penetration tester, if you can find a way to gain administrative access in the organizational management account you very likely have control over all resources in all child accounts. Think of it is being similar to gaining Enterprise Admin access in an AD domain. |
+| Use case 1: | When run from a child account, it can only tell you about that caller(child) and about the management account. |
+| Use case 2: | When run from a management account, it will list you ALL child accounts. |
+
+**Use case 1 example: Run from child account:**
+```
+❯ cloudfox aws -p cloudfoxable orgs
+[🦊 cloudfox v1.13.2 🦊 ][cloudfoxable] AWS Caller Identity: arn:aws:iam::987990985088:user/ctf-starting-user
+[🦊 cloudfox v1.13.2 🦊 ][cloudfoxable] Account is part of an Organization and is a child account. Management Account: 289507344597
+[org][cloudfoxable] Checking if account 987990985088 is the management account in an organization.
+╭──────────────┬──────────────┬──────────────────────┬────────┬────────────────────╮
+│     Name     │      ID      │ isManagementAccount? │ Status │       Email        │
+├──────────────┼──────────────┼──────────────────────┼────────┼────────────────────┤
+│ Mgmt Account │ 289507344597 │ true                 │ ACTIVE │ sart@bishopfox.com │
+│ This account │ 987990985088 │ false                │ ACTIVE │ Unknown            │
+╰──────────────┴──────────────┴──────────────────────┴────────┴────────────────────╯
+[org][cloudfoxable] Output written to /Users/sethart/.cloudfox/cloudfox-output/aws/cloudfoxable-987990985088/table/org.txt
+[org][cloudfoxable] Output written to /Users/sethart/.cloudfox/cloudfox-output/aws/cloudfoxable-987990985088/csv/org.csv
+[org][cloudfoxable] Output written to /Users/sethart/.cloudfox/cloudfox-output/aws/cloudfoxable-987990985088/json/org.json
+[org][cloudfoxable] 2 accounts found.
+[org][cloudfoxable] For context and next steps: https://github.com/BishopFox/cloudfox/wiki/AWS-Commands#org
+[🦊 cloudfox v1.13.2 🦊 ][cloudfoxable] Cached AWS data written to /Users/sethart/.cloudfox/cached-data/aws/987990985088
+```
+
+**Use case 2 example: Run from management account:**
+
+```
+❯ cloudfox aws -p playground.AWSAdministratorAccess orgs
+[🦊 cloudfox v1.13.2 🦊 ][playground.AWSAdministratorAccess] AWS Caller Identity: arn:aws:sts::289507344597:assumed-role/AWSReservedSSO_AWSAdministratorAccess_04a51e460aab782d/seth
+[🦊 cloudfox v1.13.2 🦊 ][playground.AWSAdministratorAccess] Account is part of an Organization and is the Management account
+[org][playground.AWSAdministratorAccess] Checking if account 289507344597 is the management account in an organization.
+╭──────────────┬──────────────┬──────────────────────┬────────┬────────────────────╮
+│     Name     │      ID      │ isManagementAccount? │ Status │ Email              │
+├──────────────┼──────────────┼──────────────────────┼────────┼────────────────────┤
+│ client       │ 717042662323 │ false                │ ACTIVE │ [redacted]         │
+│ cloudfoxable │ 987990985088 │ false                │ ACTIVE │ [redacted]         │
+│ playground   │ 289507344597 │ true                 │ ACTIVE │ sart@bishopfox.com │
+│ Log Archive  │ 628867649448 │ false                │ ACTIVE │ [redacted]         │
+│ Audit        │ 002311171827 │ false                │ ACTIVE │ [redacted]         │
+│ dev          │ 884343876563 │ false                │ ACTIVE │ [redacted]         │
+│ prod         │ 013727781308 │ false                │ ACTIVE │ [redacted]         │
+│ cloudfox-lab │ 049881439828 │ false                │ ACTIVE │ [redacted]         │
+│ Operations   │ 654654594067 │ false                │ ACTIVE │ [redacted]         │
+╰──────────────┴──────────────┴──────────────────────┴────────┴────────────────────╯
+[org][playground.AWSAdministratorAccess] Output written to /Users/sethart/.cloudfox/cloudfox-output/aws/playground.AWSAdministratorAccess-289507344597/table/org.txt
+[org][playground.AWSAdministratorAccess] Output written to /Users/sethart/.cloudfox/cloudfox-output/aws/playground.AWSAdministratorAccess-289507344597/csv/org.csv
+[org][playground.AWSAdministratorAccess] Output written to /Users/sethart/.cloudfox/cloudfox-output/aws/playground.AWSAdministratorAccess-289507344597/json/org.json
+[org][playground.AWSAdministratorAccess] 10 accounts found.
+[org][playground.AWSAdministratorAccess] For context and next steps: https://github.com/BishopFox/cloudfox/wiki/AWS-Commands#org
+[🦊 cloudfox v1.13.2 🦊 ][playground.AWSAdministratorAccess] Cached AWS data written to /Users/sethart/.cloudfox/cached-data/aws/289507344597
+```
+
 
 ## outbound-assumed-roles
 
@@ -1262,6 +1320,63 @@ export RDS_PASSWORD="]M=rsDq}p9n:u{6*$dz2}}t7D:YH#k7"
 [ram] Output written to [cloudfox-output/aws/cflab/csv/ram.csv]
 [ram][cflab] 2 resources found.
 ```
+
+## role-trusts
+
+| Command | resource-trusts |
+| - | - |
+| Summary | Enumerate resource trusts from popular services. This command does not check all AWS services that support resource trusts, but it does focus on the big ones that can be most likely abused from an offensive security perspective. |
+| Introduced | v1.13.0 |
+| Background | In AWS's security model, you have IAM permissions attached to IAM principals. These permissions allow access to resources. Think about this as a forward trust. An IAM policy allows user `seth` to perform certain actions on certain other AWS resources defined by the policy. The IAM policy is applied to `seth`. However, you can also have backwards trust relationships, or permissions applied on resources themselves that allow certain principals to access them.  You can have an S3 bucket, or an SNS topic, or an SQS queue that grant the user `seth` some permissions on them. This is important because let's say that the user `seth` does not have ANY IAM permissions at all. You might think that `seth` can't do anything. But that's not true. If the s3 bucket `important-stuff` allows `seth` to list and download objects, then `seth` can do exactly that, even if he has no IAM permissions that allow those actions applied directly to his user. Hopefully this helped and did not make you even more confused. If it helps, consider this example.  Let's say you want to make a bucket, or SNS topic, or SQS queue public.  How would you do that?  Resource policies. You would apply a resource policy that allows read or write permission to `*` or everyone. 
+
+**Example:**
+
+```
+❯ cloudfox aws -p cloudfoxable resource-trusts
+[🦊 cloudfox v1.13.2 🦊 ][cloudfoxable] AWS Caller Identity: arn:aws:iam::987990985088:user/ctf-starting-user
+[🦊 cloudfox v1.13.2 🦊 ][cloudfoxable] Account is part of an Organization and is a child account. Management Account: 289507344597
+[resource-trusts][cloudfoxable] Enumerating Resources with resource policies for account 987990985088.
+[resource-trusts][cloudfoxable] Supported Services: CodeBuild, ECR, EFS, Glue, Lambda, SecretsManager, S3, SNS, SQS
+[resource-trusts] Status: 137/137 tasks complete (8 errors -- For details check /Users/sethart/.cloudfox/cloudfox-error.log)
+╭────────────────────────────────────────────────────────────┬────────┬─────────────┬────────────────────────────────────────────────────────────────────────────────────────────────╮
+│                            ARN                             │ Public │ Interesting │                                    Resource Policy Summary                                     │
+├────────────────────────────────────────────────────────────┼────────┼─────────────┼────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ arn:aws:sns:us-west-2:987990985088:eventbridge-sns         │ No     │ Yes         │ Everyone can sns:Subscribe & can sns:Publish                                                   │
+│                                                            │        │             │ -> Only when aws:SourceIp IpAddress 74.69.129.103/32                                           │
+│ arn:aws:sns:us-west-2:987990985088:executioner             │ No     │ Yes         │ Everyone can sns:Subscribe & can sns:Publish                                                   │
+│                                                            │        │             │ -> Only when aws:PrincipalAccount = 987990985088                                               │
+│ arn:aws:sns:us-west-2:987990985088:public                  │ Yes    │ Yes         │ * can sns:Publish                                                                              │
+│ arn:aws:sqs:us-west-2:987990985088:internal_message_bus    │ No     │ Yes         │ Everyone can sqs:SendMessage & can sqs:ReceiveMessage                                          │
+│                                                            │        │             │ -> Only when aws:SourceIp IpAddress 74.69.129.103/32                                           │
+│ arn:aws:sqs:us-west-2:987990985088:process_orders          │ Yes    │ Yes         │ * can sqs:SendMessage                                                                          │
+│ arn:aws:lambda:us-west-2:987990985088:function:auth-me     │ No     │ Yes         │ Everyone can lambda:InvokeFunctionUrl                                                          │
+│                                                            │        │             │ -> Only when lambda:FunctionUrlAuthType = NONE                                                 │
+│ arn:aws:lambda:us-west-2:987990985088:function:furls1      │ No     │ Yes         │ Everyone can lambda:InvokeFunctionUrl                                                          │
+│                                                            │        │             │ -> Only when lambda:FunctionUrlAuthType = NONE                                                 │
+│ arn:aws:s3:::aws-cloudtrail-logs-987990985088-308a6ed7     │ No     │ No          │ Statement 0 says: cloudtrail.amazonaws.com can s3:GetBucketAcl                                 │
+│                                                            │        │             │ -> Only when AWS:SourceArn = arn:aws:cloudtrail:us-west-2:987990985088:trail/management-events │
+│                                                            │        │             │                                                                                                │
+│                                                            │        │             │ Statement 1 says: cloudtrail.amazonaws.com can s3:PutObject                                    │
+│                                                            │        │             │ -> Only when AWS:SourceArn = arn:aws:cloudtrail:us-west-2:987990985088:trail/management-events │
+│                                                            │        │             │ -> Only when s3:x-amz-acl = bucket-owner-full-control                                          │
+│ arn:aws:sns:us-west-2:987990985088:user-updates-topic      │ No     │ No          │ Statement 0 says: * can sns:Publish                                                            │
+│                                                            │        │             │ -> Only when AWS:SourceOwner = 111111111111                                                    │
+│                                                            │        │             │                                                                                                │
+│                                                            │        │             │ Statement 1 says: * can sns:Subscribe                                                          │
+│                                                            │        │             │ -> Only when AWS:SourceOwner = 111111111111                                                    │
+│ arn:aws:sns:us-west-2:987990985088:user-updates-topic.fifo │ No     │ No          │ Default resource policy: Not exploitable                                                       │
+│ arn:aws:lambda:us-west-2:987990985088:function:executioner │ No     │ No          │ sns.amazonaws.com can lambda:InvokeFunction                                                    │
+│                                                            │        │             │ -> Only when AWS:SourceArn is like arn:aws:sns:us-west-2:987990985088:executioner              │
+╰────────────────────────────────────────────────────────────┴────────┴─────────────┴────────────────────────────────────────────────────────────────────────────────────────────────╯
+[resource-trusts][cloudfoxable] Output written to /Users/sethart/.cloudfox/cloudfox-output/aws/cloudfoxable-987990985088/table/resource-trusts.txt
+[resource-trusts][cloudfoxable] Output written to /Users/sethart/.cloudfox/cloudfox-output/aws/cloudfoxable-987990985088/csv/resource-trusts.csv
+[resource-trusts][cloudfoxable] Output written to /Users/sethart/.cloudfox/cloudfox-output/aws/cloudfoxable-987990985088/json/resource-trusts.json
+[resource-trusts][cloudfoxable] 11 resource policies found.
+[resource-trusts][cloudfoxable] For context and next steps: https://github.com/BishopFox/cloudfox/wiki/AWS-Commands#resource-trusts
+[🦊 cloudfox v1.13.2 🦊 ][cloudfoxable] Cached AWS data written to /Users/sethart/.cloudfox/cached-data/aws/987990985088
+```
+
+
 
 ## role-trusts
 
