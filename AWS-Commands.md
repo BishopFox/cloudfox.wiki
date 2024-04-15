@@ -344,8 +344,7 @@ aws --profile $profile s3 cp s3://cloudfox-bucket2-zwt9j/ ./s3-buckets/cloudfox-
     cloudfox aws -l ../tmp/sethenv.profiles cape tui --admin-only
     ``` 
       
-![image](https://github.com/BishopFox/cloudfox/assets/1268152/1315ab10-c91a-4d9a-8eb3-00fe2734b25e)
-
+![image](https://github.com/BishopFox/cloudfox/assets/1268152/a67579dd-c77c-4d3e-9698-6f289aa11f7e)
 
 ## cloudformation
 
