@@ -311,6 +311,42 @@ mkdir -p ./s3-buckets/cloudfox-bucket2-zwt9j
 aws --profile $profile s3 cp s3://cloudfox-bucket2-zwt9j/ ./s3-buckets/cloudfox-bucket2-zwt9j --recursive
 ```
 
+
+## cape (Cross-Account Privilege Escalation finder)
+
+| Command | cape |
+| - | - |
+| Summary | Enumerates cross-account privilege escalation paths. Cape can answer the questions and more: Which IAM principals in your other accounts can touch your production account? Which vendor accounts, GitHub repositories, Okta groups, and Terraform projects have a path to production? And the most pressing concern: Do any of these cross-account paths lead to administrative privileges? <br><br> Think of cape like this: Pmapper and cloudfox's `role-trusts` commands had a baby, and that baby can help you find cross account privilege escalation paths. |
+| Introduced | v1.14.0 |
+| Author | Bishop Fox |
+| Background | As a penetration tester or security engineer, you have been given `SecurityAudit` permissions to 3 AWS accounts: `production`, `operations`, and `development`. Your objective is to figure out if there is any way the role `developer` in the `development` account can gain administrative permissions in the `production` account. Let's walk through how you can answer that question with `cape` below.  |
+
+**Usage Instructions:** 
+1. Configure a profile for each in scope account: `production`, `operations`, and `development`:
+    ```
+    ❯ cat ../tmp/sethenv.profiles
+    dev.AWSAdministratorAccess
+    Operations.AdministratorAccess
+    prod.AWSAdministratorAccess
+    ```
+1. Run pmapper for each profile:
+    ```
+    ❯ for line in `cat ../tmp/sethenv.profiles`; do pmapper --profile $line graph create; done
+    ```
+    Note: This will save the pmapper data on the host that ran pmapper in a predictable location that cloudfox will use as long as cloudfox is run on the same host/container/machine that ran pmapper. 
+1. Run cloudfox's cape command on each profile using cloudfox's `-l` (profile-list) option:
+    ```
+    ./cloudfox aws -l ../tmp/sethenv.profiles cape --admin-only
+    ```
+    Note: The `--admin-only` flag significantly reduces the amount of time it takes for cape to run, so I suggest running that first. Then, feel free to try it without that flag. It will work, but might take hours depending on how many accounts are in scope. 
+1. Cloudfox's `cape` command will give you the standard table output by default, but this output is almost impossible to read without ultra wide screen monitor. So to address this, I created a terminal user interface using a go library called Bubbletea. Check it out with the following command:
+    ```
+    cloudfox aws -l ../tmp/sethenv.profiles cape tui --admin-only
+    ``` 
+      
+![image](https://github.com/BishopFox/cloudfox/assets/1268152/1315ab10-c91a-4d9a-8eb3-00fe2734b25e)
+
+
 ## cloudformation
 
 | Command | cloudformation |
